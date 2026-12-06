@@ -22,7 +22,13 @@ export async function GET(request:Request){
   }
   if(arizonaWeekend())return reply({skipped:true,reason:'Weekend in Arizona. Sending resumes Monday.'});
   let address:string;try{address=postalAddress(process.env.OUTREACH_POSTAL_ADDRESS);}catch{console.error('OUTREACH: OUTREACH_POSTAL_ADDRESS is missing or invalid. Cloud sending is blocked until it is set in Vercel.');return reply({skipped:true,reason:'OUTREACH_POSTAL_ADDRESS not configured'});}
-  stage='claim';const state=await call('claim');if(state.skip)return reply({skipped:true,reason:state.reason||'Outside sending window or daily limit'});
+  stage='claim';const state=await call('claim');if(state.skip){
+   // Only known server-generated reasons are logged; arbitrary database text may contain private data.
+   const reasons=['Uncertain sender receipt needs review','Follow-ups held','No qualified prospects due'];
+   const reason=typeof state.reason==='string'&&reasons.includes(state.reason)?state.reason:null;
+   console.info('OUTREACH_SEND_SKIP',JSON.stringify({reason}));
+   return reply({skipped:true,reason:state.reason||'Outside sending window or daily limit'});
+  }
   const a=state.attempt;aid=a.id;reviewId=state.review?.id;
   if(!a.email||!a.subject||!a.body||/[\u2013\u2014]/.test(a.subject+a.body)||a.body.split(/\s+/).length>220){await call('stop',{id:aid,detail:'Message needs personal copy review'});return reply({held:true});}
   const text=withFooter(a.body,address);
