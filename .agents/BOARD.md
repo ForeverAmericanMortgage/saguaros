@@ -309,3 +309,8 @@ T018 validation: five notification tests, rollback SQL checks for two-receipt ga
 - **Done when:** tsc and next build pass, mirror in sync. Today's stuck attempt is released separately in the database (Sean's call).
 - **Log:**
   - Claude: Sean asked for a fix (2026-10-28). tsc and build pass; mirror in sync. Overlaps PR #45 and #46 in the same file.
+
+## T-017 · Chairman captain transfer
+- Owner Codex · review · codex/transfer-captain
+- Files in both trees: organizer dashboard, transfer form and styles, transfer-captain route, 20261216170000 migration.
+- Checked Team & captain placement, preview/confirm controls in source, tsc, production build, new-file lint, mirror and rollback-only migration with unauthorized denial. Authenticated transfer and browser verification pending. Apply migration once before deployment. Existing participant links persist. No outreach.
