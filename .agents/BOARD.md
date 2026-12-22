@@ -327,3 +327,10 @@ T018 validation: five notification tests, rollback SQL checks for two-receipt ga
 - Files in both trees: outreach-cloud/run and research routes, cloud-outreach/{model,drafts,notifications}.ts; tests/reply-monitor.test.cjs.
 - Change: the reply monitor reads the recent mailbox window once and matches companies in memory instead of about 140 Gmail searches; draft work stops at 120 seconds. Brian Ess is copied on recaps and reply alerts, never on prospect email. Caps, hours, copy and approvals unchanged.
 - Follow-up: PR 46 (safety pause) still open and needs its own database script.
+
+## T-020 · Turn on Google search
+- Owner Claude · review · claude/optimistic-mccarthy-4s1bue
+- Goal: scottsdaleolympiad.com shows up in Google (Sean, 2026-12-22: "Start with Google").
+- Files: olympiad page, privacy, terms and new event-schema.ts (both trees); robots.ts, sitemap.ts, next.config.ts (deployed app only); tests/search.test.cjs.
+- Home, privacy and terms are searchable. The chairman portal, previews, invite and join links, sign-in and APIs send noindex. /companies stays hidden: older copy marked "outreach preview" with exact figures.
+- Follow-up: tax credit, team guide and sponsorship views live behind #links, so Google sees one page. Real addresses for them would let each rank.
