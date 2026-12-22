@@ -322,22 +322,35 @@ T018 validation: five notification tests, rollback SQL checks for two-receipt ga
 - Design approved by Sean 2026-12-22. Sean said to publish 2026-12-22; released by merging PR 53. Next: apply the team_interest migration to the isolated Olympiad project; until then the form falls back to a prefilled email. 2027 sponsorship prices still needed from Sean. No outreach is sent by any of this.
 
 ## T-019 · Outreach restart: faster reply check, cc Brian
-- Owner Claude · review · claude/optimistic-mccarthy-4s1bue
+- Owner Claude · done (PR 54, live 2026-12-22) · claude/optimistic-mccarthy-4s1bue
 - Goal: get outreach going again (Sean, 2026-12-22). Sending stopped Nov 30 because research never resumed: PR 51 merged, but its database script (20261208150000_apollo_cycle_budget.sql) appears not to have been run. Sean runs it in Supabase.
 - Files in both trees: outreach-cloud/run and research routes, cloud-outreach/{model,drafts,notifications}.ts; tests/reply-monitor.test.cjs.
 - Change: the reply monitor reads the recent mailbox window once and matches companies in memory instead of about 140 Gmail searches; draft work stops at 120 seconds. Brian Ess is copied on recaps and reply alerts, never on prospect email. Caps, hours, copy and approvals unchanged.
 - Follow-up: PR 46 (safety pause) still open and needs its own database script.
 
 ## T-020 · Turn on Google search
-- Owner Claude · review · claude/optimistic-mccarthy-4s1bue
+- Owner Claude · done (PR 55, live 2026-12-22) · claude/optimistic-mccarthy-4s1bue
 - Goal: scottsdaleolympiad.com shows up in Google (Sean, 2026-12-22: "Start with Google").
 - Files: olympiad page, privacy, terms and new event-schema.ts (both trees); robots.ts, sitemap.ts, next.config.ts (deployed app only); tests/search.test.cjs.
 - Home, privacy and terms are searchable. The chairman portal, previews, invite and join links, sign-in and APIs send noindex. /companies stays hidden: older copy marked "outreach preview" with exact figures.
 - Follow-up: tax credit, team guide and sponsorship views live behind #links, so Google sees one page. Real addresses for them would let each rank.
 
 ## T-021 · Own addresses for tax credit, team guide and sponsorships
-- Owner Claude · review · claude/optimistic-mccarthy-4s1bue
+- Owner Claude · done (PR 56, live 2026-12-22) · claude/optimistic-mccarthy-4s1bue
 - Goal: each topic can be found in Google and shared by link (Sean, 2026-12-22).
 - Files: pages.ts, OlympiadHub, OlympiadStories, home/TaxCredit, page.tsx, olympiad.module.css (both trees); tax-credit/, team-guide/, sponsorships/ routes, sitemap.ts, next.config.ts, tests/search.test.cjs (deployed app only).
 - /sponsorships stays noindex until 2027 prices replace the 2026 ones; then drop `index: false` and add it to the sitemap. Old # links still work.
 - 20726 is Arizona's shared code for designated funds (ADOR 2026 QCO list), not the Saguaros' own, so the page now says to file it with the fund name on the receipt. Sean to confirm the exact fund name.
+
+## T-022 · Outreach safety pause and holiday days off
+- Owner Claude · review · claude/optimistic-mccarthy-4s1bue
+- Goal: outreach stops itself on a bounce spike or spam complaint, and sends nothing on Dec 24, Dec 25 or Jan 1, Arizona dates (Sean, 2026-12-22). Ports and replaces PR 46.
+- Files in both trees: cloud-outreach/{model,safety,safety-model,notifications}.ts, outreach-cloud/{run,send,safety} routes, organizer/{SenderSafety,ProspectTracker}.tsx, 20261222200000_outreach_sender_safeguards.sql; tests/sender-safety.{test.cjs,sql}, reply-monitor and notifications tests, docs/outreach-sender-runbook.md (deployed app only).
+- Changes from PR 46: Brian copied on stopped-sender alerts; no alerts on weekends or holidays; a mailbox error alerts only after 10 minutes; mail from saguaros.com never counts as an abuse notice; works before the script is run (holidays on, automatic pause off).
+- Order: publish, run 20261222200000 in Supabase, then the restart script 20261208150000.
+
+## T-023 · Stand-in logos for teams without one
+- Owner Claude · review · claude/optimistic-mccarthy-4s1bue
+- Goal: no blank tiles on the public team wall (Sean, 2026-12-22). Six logos from the companies' own websites; a captain's upload always wins.
+- Files in both trees: team-logo-placeholders.ts, api/pilot/route.ts, public/olympiad/teams/; tests/team-logos.test.cjs (deployed app only).
+- Captain hub and chairman portal still show these teams as missing a logo. To drop one, delete its line in team-logo-placeholders.ts.
