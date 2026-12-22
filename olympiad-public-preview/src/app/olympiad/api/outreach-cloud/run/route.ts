@@ -8,7 +8,7 @@ import {syncGmailDrafts} from '../../../cloud-outreach/drafts';
 import {prepareInterestedReply} from '../../../cloud-outreach/interest';
 import {refreshUsage} from '../../../cloud-outreach/usage';
 import {deliverNotification} from '../../../cloud-outreach/notifications';
-import {htmlText,classifyReply,complaintReply,gmailHex,replyText,sender,recordableMail,prospectMatcher,recapCc,isMailboxDraft} from '../../../cloud-outreach/model';
+import {htmlText,classifyReply,complaintReply,gmailHex,replyText,sender,recordableMail,prospectMatcher,recapCc,isMailboxDraft,teammate} from '../../../cloud-outreach/model';
 import {deliverSenderAlert,safetyCall} from '../../../cloud-outreach/safety';
 import {abuseNoticeQuery,ownDomain} from '../../../cloud-outreach/safety-model';
 export const runtime='nodejs';export const dynamic='force-dynamic';export const maxDuration=180;
@@ -42,13 +42,16 @@ export async function GET(request:Request){
      if(!m.emailId||!m.threadId)continue;
      const mid=gmailHex(m.emailId),tid=gmailHex(m.threadId);if(seen.has(mid))continue;
      const from=m.envelope?.from?.map(a=>a.address?.toLowerCase()).filter(Boolean)||[];
-     const outbound=from.includes(sender);
-     if(!recordableMail(outbound,m.flags,m.labels))continue;
+     // Brian's replies arrive in Sean's inbox without a Sent label, so only Sean's own mail needs one.
+     const colleague=teammate(from),outbound=colleague||from.includes(sender);
+     if(!recordableMail(outbound&&!colleague,m.flags,m.labels))continue;
      const to=m.envelope?.to?.map(a=>a.address?.toLowerCase()).filter(Boolean)||[];
      const p=match(tid,(outbound?to:from) as string[]);if(!p)continue;
      const body=await client.fetchOne(m.uid,{source:{maxLength:100000}},{uid:true});if(!body||!body.source)throw Error('Unable to read a matched reply');
      const parsed=await simpleParser(body.source,{skipHtmlToText:true,skipTextToHtml:true});
      const text=replyText(parsed.text||htmlText(String(parsed.html||'')));const subject=parsed.subject||'';const auto=String(parsed.headers.get('auto-submitted')||'no')!=='no';
+     // A colleague's out-of-office reply is not a message to the company and must not stop its follow-up.
+     if(colleague&&(auto||classifyReply(subject,'')==='out_of_office')){seen.add(mid);continue;}
      const complaint=!outbound&&!auto&&complaintReply(subject,text);
      // A spam complaint is a sticky opt-out and pauses all sending. Record the pause first so it is never lost.
      if(complaint)await safety('notice',{kind:'complaint',message_id:mid,detail:`${p.company}: ${subject}`.slice(0,300)});

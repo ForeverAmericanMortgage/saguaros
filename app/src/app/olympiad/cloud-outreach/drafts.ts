@@ -5,7 +5,7 @@ import {simpleParser} from 'mailparser';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import {mailbox} from './mailbox';
 import {workerKey,unseal} from './secret';
-import {sender,gmailHex} from './model';
+import {sender,gmailHex,recapCc,companyCopies} from './model';
 import {reviewedCopy,type ReviewDraft} from './draft-model';
 type Mailbox=ReturnType<typeof mailbox>;
 export async function draftCall(db:SupabaseClient,action:string,data:Record<string,unknown>={}){const r=await db.rpc('organizer_draft_worker',{p_key:workerKey(),p_action:action,p_data:data});if(r.error)throw Error('Draft review is unavailable');return r.data;}
@@ -19,7 +19,7 @@ export async function readGmailDraft(client:Mailbox,draft:ReviewDraft){
   const p=await simpleParser(raw.source,{skipHtmlToText:false,skipTextToHtml:true});
   const addresses=(v:typeof p.to)=>v?(Array.isArray(v)?v:[v]).flatMap(x=>x.value.map(a=>a.address?.toLowerCase())):[];
   const to=addresses(p.to),from=addresses(p.from);
-  if(to.length!==1||to[0]!==draft.email.toLowerCase()||from.length!==1||from[0]!==sender||addresses(p.cc).length||addresses(p.bcc).length||p.attachments.length)throw Error('Keep the original recipient, no CC/BCC and no attachments.');
+  if(to.length!==1||to[0]!==draft.email.toLowerCase()||from.length!==1||from[0]!==sender||addresses(p.cc).some(a=>a!==recapCc)||addresses(p.bcc).length||p.attachments.length)throw Error('Keep the original recipient, no CC except Brian, no BCC and no attachments.');
   if(!p.messageId||/[\r\n]/.test(p.messageId))throw Error('Draft message identity unavailable.');
   return {...reviewedCopy(draft.email,p.subject||'',p.text||''),gmail_thread_id:gmailHex(raw.threadId),rfc_message_id:p.messageId,uid:found[0],folder:folder.path};
  }finally{lock.release();}
@@ -27,7 +27,7 @@ export async function readGmailDraft(client:Mailbox,draft:ReviewDraft){
 export async function appendGmailDraft(client:Mailbox,draft:ReviewDraft){
  const folders=await client.list(),folder=folders.find(f=>f.specialUse==='\\Drafts');if(!folder)throw Error('Gmail Drafts folder unavailable.');
  // Build MIME locally. A stream transport never connects to SMTP or sends mail.
- const built=await nodemailer.createTransport({streamTransport:true,buffer:true}).sendMail({from:`Sean Caldwell <${sender}>`,to:draft.email,subject:draft.subject,text:draft.body,html:htmlBody(draft.body,postalAddress(process.env.OUTREACH_POSTAL_ADDRESS)),messageId:draft.rfc_message_id,headers:{'X-Olympiad-Review-Id':draft.id},disableFileAccess:true,disableUrlAccess:true});
+ const built=await nodemailer.createTransport({streamTransport:true,buffer:true}).sendMail({from:`Sean Caldwell <${sender}>`,to:draft.email,...companyCopies,subject:draft.subject,text:draft.body,html:htmlBody(draft.body,postalAddress(process.env.OUTREACH_POSTAL_ADDRESS)),messageId:draft.rfc_message_id,headers:{'X-Olympiad-Review-Id':draft.id},disableFileAccess:true,disableUrlAccess:true});
  const result=await client.append(folder.path,built.message as Buffer,['\\Draft']);if(!result)throw Error('Draft creation outcome needs review.');
  return readGmailDraft(client,draft);
 }

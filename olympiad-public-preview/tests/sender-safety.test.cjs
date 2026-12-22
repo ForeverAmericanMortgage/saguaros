@@ -59,8 +59,7 @@ test('no company email on Christmas Eve, Christmas Day or New Year\'s Day, Arizo
  const send=read('src/app/olympiad/api/outreach-cloud/send/route.ts');
  assert.ok(send.indexOf("call('recover')")<send.indexOf('arizonaHoliday()')&&send.indexOf('arizonaHoliday()')<send.indexOf("call('claim')"),'receipts still reconcile, nothing new is claimed');
 });
-test('missing database script is tolerated, other failures are not, and only Brian is copied',()=>{
+test('missing database script is tolerated, other failures are not, and alerts copy Brian',()=>{
  assert.equal(s.notInstalled({code:'PGRST202'}),true);assert.equal(s.notInstalled({code:'42501'}),false);assert.equal(s.notInstalled({}),false);
  const code=read('src/app/olympiad/cloud-outreach/safety.ts');assert.match(code,/to:alertRecipient,cc:recapCc,/);assert.match(code,/arizonaWeekend\(\)\|\|arizonaHoliday\(\)/);
- assert.doesNotMatch(read('src/app/olympiad/api/outreach-cloud/send/route.ts'),/recapCc|cc:/);
 });
