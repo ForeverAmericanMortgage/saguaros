@@ -13,7 +13,7 @@ With no research there were no new auto-approved drafts. The intro queue ran out
 
 ## Apply
 1. Merge this PR (Vercel deploys main). The app works with or without the migration.
-2. Paste `supabase/migrations/20261208150000_apollo_cycle_budget.sql` into the Supabase SQL editor for project `qbqnbwknywkfqnblagsa` and run it.
+2. Paste `supabase/migrations/20261208150000_apollo_cycle_budget.sql` into the Supabase SQL editor for project `nwonwhyyvqgqxigrskqc` and run it.
 
 ## Expected cadence after the fix
 - Research resumes on the next weekday run between 6:00 AM and 5:00 PM AZ. It runs up to 10 lookups at a time and spends this cycle's Apollo credits up to `credit_budget`.

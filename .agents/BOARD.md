@@ -343,14 +343,16 @@ T018 validation: five notification tests, rollback SQL checks for two-receipt ga
 - 20726 is Arizona's shared code for designated funds (ADOR 2026 QCO list), not the Saguaros' own, so the page now says to file it with the fund name on the receipt. Sean to confirm the exact fund name.
 
 ## T-022 · Outreach safety pause and holiday days off
-- Owner Claude · review · claude/optimistic-mccarthy-4s1bue
+- Owner Claude · done (PR 57, live 2026-12-22) · claude/optimistic-mccarthy-4s1bue
 - Goal: outreach stops itself on a bounce spike or spam complaint, and sends nothing on Dec 24, Dec 25 or Jan 1, Arizona dates (Sean, 2026-12-22). Ports and replaces PR 46.
 - Files in both trees: cloud-outreach/{model,safety,safety-model,notifications}.ts, outreach-cloud/{run,send,safety} routes, organizer/{SenderSafety,ProspectTracker}.tsx, 20261222200000_outreach_sender_safeguards.sql; tests/sender-safety.{test.cjs,sql}, reply-monitor and notifications tests, docs/outreach-sender-runbook.md (deployed app only).
 - Changes from PR 46: Brian copied on stopped-sender alerts; no alerts on weekends or holidays; a mailbox error alerts only after 10 minutes; mail from saguaros.com never counts as an abuse notice; works before the script is run (holidays on, automatic pause off).
 - Order: publish, run 20261222200000 in Supabase, then the restart script 20261208150000.
 
 ## T-023 · Stand-in logos for teams without one
-- Owner Claude · review · claude/optimistic-mccarthy-4s1bue
+- Owner Claude · done (PR 57, live 2026-12-22) · claude/optimistic-mccarthy-4s1bue
 - Goal: no blank tiles on the public team wall (Sean, 2026-12-22). Six logos from the companies' own websites; a captain's upload always wins.
 - Files in both trees: team-logo-placeholders.ts, api/pilot/route.ts, public/olympiad/teams/; tests/team-logos.test.cjs (deployed app only).
 - Captain hub and chairman portal still show these teams as missing a logo. To drop one, delete its line in team-logo-placeholders.ts.
+- Database: the live Olympiad project is `nwonwhyyvqgqxigrskqc`. `qbqnbwknywkfqnblagsa` is the internal hub; never run Olympiad scripts there.
+- 2026-12-22: Sean connected Supabase; both scripts (safeguards, then cycle budget) applied to the live project. Research and sending resumed the same day. team_interest is still not applied.
