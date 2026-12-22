@@ -4,12 +4,17 @@ export type ApolloPerson={id?:string;first_name?:string;name?:string;title?:stri
 const cities=new Set(['phoenix','scottsdale','tempe','mesa','chandler','glendale','peoria','gilbert','surprise','goodyear','avondale','paradise valley','fountain hills']);
 const safe=(s:unknown,max=250):s is string=>typeof s==='string'&&s.trim().length>0&&s.length<=max&&!/[\r\n<>]/.test(s);
 const text=(s:string)=>s.replace(/[\u2013\u2014]/g,',');
+// Olympiad invites businesses. Charities, schools, churches and government offices (some are Saguaros partners) never get the cold intro.
+const nonBusinessIndustry=/non-?profit|philanthrop|fund-?raising|religious|civic (&|and) social|government|public policy|political|primary\/secondary education|higher education|education management/i;
+const nonBusinessName=/\b(foundation|charity|charities|non-?profit|ministry|ministries|church|united way|food bank|school district|for youth|boys (&|and) girls clubs?)\b/i;
+export const isBusiness=(o:{name?:string;primary_domain?:string;industry?:string})=>!/\.(org|edu|gov|mil)$/i.test((o.primary_domain||'').trim())&&!nonBusinessIndustry.test(o.industry||'')&&!nonBusinessName.test(o.name||'');
 export function qualifyApollo(id:string,p:ApolloPerson|null,address:string){
  const reject=(reason:string)=>({person_id:id,qualified:false,reason,evidence:{provider:'Apollo',person_id:id}});
  if(!p||p.id!==id||p.match_confidence!=='high')return reject('Exact identity not confirmed');
  const o=p.organization;
  if(!o?.id||p.organization_id!==o.id||!p.employment_history?.some(e=>e.current===true&&e.organization_id===o.id))return reject('Current employer needs review');
  if(!safe(o.name)||!safe(p.name)||!safe(p.first_name,80)||!safe(p.title))return reject('Missing contact details');
+ if(!isBusiness(o))return reject('Not a business (nonprofit, school or government)');
  if(!/\b(owner|founder|president)\b|\b(human resources|people operations|hr)\b.*\b(director|head|vp|vice president)\b|\b(director|head|vp|vice president)\b.*\b(human resources|people operations|hr)\b/i.test(p.title))return reject('Team decision-maker role not confirmed');
  if(!cities.has((o.city||'').toLowerCase())||!['arizona','az'].includes((o.state||'').toLowerCase()))return reject('Valley business location not confirmed');
  const domain=(o.primary_domain||'').toLowerCase(),email=(p.email||'').toLowerCase();

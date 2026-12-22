@@ -1,4 +1,4 @@
--- Read-only. Paste into the Supabase SQL editor for project qbqnbwknywkfqnblagsa. Selects no secrets.
+-- Read-only. Paste into the Supabase SQL editor for project nwonwhyyvqgqxigrskqc. Selects no secrets.
 -- 1) Research gate: lifetime credits vs budget (root cause if used_lifetime >= credit_budget).
 select c.enabled, c.credit_budget, c.remaining, c.checked_at, c.last_error, c.lease_until,
        (c.credential is not null) as has_key,
