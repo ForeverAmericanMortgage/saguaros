@@ -7,7 +7,7 @@ const previewReads = process.env.VERCEL_ENV === 'preview' ? [
 const nextConfig: NextConfig = {
   // Short addresses for flyers, texts and QR codes.
   async redirects() {
-    return [['/tax-credit', '/#tax-credit'], ['/register', '/#captain'], ['/interested', '/#interest'], ['/members', '/#members']]
+    return [['/register', '/#captain'], ['/interested', '/#interest'], ['/members', '/#members'], ['/guide', '/team-guide'], ['/sponsor', '/sponsorships']]
       .map(([source, destination]) => ({ source, destination, permanent: false }));
   },
   // Only the public site belongs in search. Previews, the chairman portal, private links and APIs stay out.
