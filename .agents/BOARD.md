@@ -363,7 +363,12 @@ T018 validation: five notification tests, rollback SQL checks for two-receipt ga
 - Files: cloud-outreach/apollo-model.ts (both trees), tests/apollo-cloud.test.cjs. Cause: research never checked organization type.
 
 ## T-025 · Copy Brian on every company email
-- Owner Claude · review · claude/optimistic-mccarthy-4s1bue
+- Owner Claude · done (PR 59, live 2026-12-22) · claude/optimistic-mccarthy-4s1bue
 - Goal: Brian can help reply (Sean, 2026-12-22). CC and Reply-To on introductions, follow-ups and prepared reply drafts. Replaces the T-019 rule that kept Brian off company email.
 - Files: cloud-outreach/{model,drafts,interest}.ts, api/outreach-cloud/{send,run}/route.ts (both trees), tests.
 - Mail from saguaros.com colleagues is recorded as ours, and their out-of-office replies are ignored. No database script.
+
+## T-026 · Introduction email uses the website's figures
+- Owner Claude · review · claude/optimistic-mccarthy-4s1bue
+- Goal: 25+ years, over $2 million raised, around 100 teams (Sean, 2026-12-22). Was 30 years, $1 million granted, 100 businesses.
+- Files: cloud-outreach/{copy,apollo-model}.ts (both trees), tests. Drafts queued before the change keep the old text until they are regenerated in the database after deploy.

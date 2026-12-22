@@ -1,4 +1,4 @@
-import {signature,followupCopy} from './copy';
+import {signature,followupCopy,eventStory} from './copy';
 type Org={id?:string;name?:string;primary_domain?:string;city?:string;state?:string;industry?:string};
 export type ApolloPerson={id?:string;first_name?:string;name?:string;title?:string;organization_id?:string;organization?:Org;email?:string;email_status?:string;email_domain_catchall?:boolean;match_confidence?:string;employment_history?:{current?:boolean;organization_id?:string}[]};
 const cities=new Set(['phoenix','scottsdale','tempe','mesa','chandler','glendale','peoria','gilbert','surprise','goodyear','avondale','paradise valley','fountain hills']);
@@ -23,7 +23,7 @@ export function qualifyApollo(id:string,p:ApolloPerson|null,address:string){
  const company=text(o.name),name=text(p.name),role=text(p.title),city=text(o.city!);
  const opener=/human resources|people operations|\bhr\b/i.test(role)?`I'm reaching out because you lead people work at ${company}. Would a day with other Valley teams, outside the usual office routine, be something your ${city} team would enjoy?`:`I came across ${company} here in ${city} and thought your team might enjoy a day with other Valley businesses.`;
  const subject=`A spring team day for ${company}?`;
- const body=`Hi ${text(p.first_name)},\n\n${opener}\n\nI'd love to introduce you to Scottsdale Olympiad, a spring field day bringing Valley businesses together for local children's charities.\n\nI grew up here, own a business here, and this year I'm chairing the event. The Saguaros have been putting it on for over 30 years. Last year, we granted over $1 million to local children's charities, with Olympiad helping fund a large portion.\n\nOver 100 Valley businesses participated last year, and many come back every year. It's a fun day out of the office for a great cause.\n\nWould you have five minutes for a phone call or Google Meet? I'd love to hear about your team and share how it works.`+signature(address);
+ const body=`Hi ${text(p.first_name)},\n\n${opener}\n\nI'd love to introduce you to Scottsdale Olympiad, a spring field day bringing Valley businesses together for local children's charities.\n\n${eventStory}\n\nWould you have five minutes for a phone call or Google Meet? I'd love to hear about your team and share how it works.`+signature(address);
  return {person_id:id,qualified:true,reason:'',company,domain,email,name,role,subject,body,followup_subject:'Re: '+subject,followup_body:followupCopy(text(p.first_name),address),evidence:{provider:'Apollo',person_id:id,organization_id:o.id,local_fit:city+', Arizona',role_fit:role,email_verified:true,email_domain_catchall:false,source_url:'https://'+domain,opener}};
 }
 export type ApolloSummary={qualified:number;attempted:number;credits:number;uncertain:number;remaining:number|null;checked_at?:string|null;last_error:string;enabled:boolean};

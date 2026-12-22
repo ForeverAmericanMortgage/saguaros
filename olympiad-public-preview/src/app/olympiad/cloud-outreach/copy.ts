@@ -48,12 +48,14 @@ export function htmlBody(text:string,address:string){
  const content=start>=0?paragraphs(text.slice(0,start).trimEnd().replace(/\r\n/g,'\n'))+signatureHtml(address):paragraphs(text.replace(/\r\n/g,'\n'));
  return `<!doctype html><html><body><div style="font-family:Arial,sans-serif;font-size:14px">${content}</div></body></html>`;
 }
+// These figures match the homepage scoreboard (home/HomePage.tsx). Change both together.
+export const eventStory="I grew up here, own a business here, and this year I'm chairing the event. The Saguaros have been putting it on for more than 25 years. Last year, we raised over $2 million for local children's charities, with Olympiad bringing in a large portion.\n\nAround 100 teams took part last year, and many come back every year. It's a fun day out of the office for a great cause.";
 export function followupCopy(first:string,address:string){return `Hey ${first},\n\nJust wanted to bump this thread back up to the top. As a business owner, I know a lot of this stuff can get lost in the sauce. Even though the event isn’t until next year, we always try to get a head start by introducing what it is and seeing if it might be a good fit.\n\nWould love to steal five minutes of your time, share a little about what we do in the community, and explain why you guys might enjoy joining us. Ultimately, the event itself is a thank-you for helping support kids less fortunate than us right here in our community.\n\nWould you have a few minutes to connect?`+signature(address);}
 export function personalCopy(lead:QualifiedLead,address:string){
  const foot=signature(address);
  const first=lead.name.split(/\s+/)[0];
  const subject=`A spring team day for ${lead.company.length>70?'your team':lead.company}?`;
- const body=`Hi ${first},\n\n${lead.opener}\n\nI'd love to introduce you to Scottsdale Olympiad, a spring field day bringing Valley businesses together for local children's charities.\n\nI grew up here, own a business here, and this year I'm chairing the event. The Saguaros have been putting it on for over 30 years. Last year, we granted over $1 million to local children's charities, with Olympiad helping fund a large portion.\n\nOver 100 Valley businesses participated last year, and many come back every year. It's a fun day out of the office for a great cause.\n\nWould you have five minutes for a phone call or Google Meet? I'd love to hear about your team and share how it works.\n\nIf it's not a fit, let me know and I won't follow up.${foot}`;
+ const body=`Hi ${first},\n\n${lead.opener}\n\nI'd love to introduce you to Scottsdale Olympiad, a spring field day bringing Valley businesses together for local children's charities.\n\n${eventStory}\n\nWould you have five minutes for a phone call or Google Meet? I'd love to hear about your team and share how it works.\n\nIf it's not a fit, let me know and I won't follow up.${foot}`;
  const followup=followupCopy(first,address);
  if(body.split(/\s+/).length>220||/[\u2013\u2014]/.test(subject+body+followup))throw Error('Copy needs review');
  return {subject,body,followup_subject:`Re: ${subject}`,followup_body:followup};
