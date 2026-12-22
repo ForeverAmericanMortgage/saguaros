@@ -6,7 +6,7 @@ import {usageCopy,type UsageReport} from './usage-model';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import {workerKey,unseal} from './secret';
 import {mailbox,transport} from './mailbox';
-import {sender,gmailHex} from './model';
+import {sender,gmailHex,recapCc} from './model';
 export type SentConfirmation={company:string;name:string;email:string;message_id:string;thread_id:string;sent_at:string};
 export type Notice={apollo?:ApolloSummary;usage?:UsageReport;kind:'review'|'recap'|'send_confirmation'|'research_ready'|'research_failure';apollo_ready?:number;apollo_issue?:string;confirmations?:SentConfirmation[];day:string;message_id:string;enabled:boolean;review_pending:boolean;monitor_error:string;monitor_checked_at:string|null;send_error:string;new_sent:number;followups_sent:number;contacted:number;ready:number;gmail_ready?:number;research_reserved?:number;new_qualified?:number;carryover_ready?:number;draft_errors?:number;due:number;uncertain:number;replies:{company:string;name:string;kind:string;body:string;thread:string}[];drafts:{company:string;name:string;subject:string;body:string}[]};
 export function notificationCopy(n:Notice){
@@ -55,6 +55,6 @@ export async function deliverNotification(db:SupabaseClient){
   if(n.kind==='send_confirmation'){
    const client=mailbox(unseal(n.credential));try{await client.connect();await verifyConfirmationSent(client,n.confirmations||[]);}finally{client.close();}
   }
-  const copy=notificationCopy(n);smtpStarted=true;const receipt=await transport(unseal(n.credential)).sendMail({from:`Sean Caldwell <${sender}>`,to:sender,messageId:n.message_id,...copy});if(!receipt.accepted?.some((a:unknown)=>String(a).toLowerCase()===sender))throw Error('No accepted notification recipient');await call('complete',{kind:n.kind,day:n.day,state:'sent',detail:'SMTP accepted the notification for Sean. Message ID: '+n.message_id});}
+  const copy=notificationCopy(n);smtpStarted=true;const receipt=await transport(unseal(n.credential)).sendMail({from:`Sean Caldwell <${sender}>`,to:sender,cc:recapCc,messageId:n.message_id,...copy});if(!receipt.accepted?.some((a:unknown)=>String(a).toLowerCase()===sender))throw Error('No accepted notification recipient');await call('complete',{kind:n.kind,day:n.day,state:'sent',detail:'SMTP accepted the notification for Sean. Message ID: '+n.message_id});}
  catch{await call('complete',{kind:n.kind,day:n.day,state:n.kind==='send_confirmation'&&!smtpStarted?'waiting':'uncertain',detail:!smtpStarted?'Waiting for exact Gmail Sent verification; no confirmation email attempted.':'Notification delivery uncertain. Check Sean Sent mail for the stored message ID before retrying.'}).catch(()=>{});throw Error('Notification needs review');}
 }

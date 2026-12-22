@@ -31,16 +31,17 @@ export async function appendGmailDraft(client:Mailbox,draft:ReviewDraft){
  const result=await client.append(folder.path,built.message as Buffer,['\\Draft']);if(!result)throw Error('Draft creation outcome needs review.');
  return readGmailDraft(client,draft);
 }
-export async function syncGmailDrafts(db:SupabaseClient,createLimit=0){
+export async function syncGmailDrafts(db:SupabaseClient,createLimit=0,deadline=Infinity){
  const state=await draftCall(db,'list');if(state.skip)return {synced:0,created:0};
  const client=mailbox(unseal(state.credential));let synced=0,created=0;
  try{await client.connect();
   for(const d of state.drafts as ReviewDraft[]){
+   if(Date.now()>deadline)break;
    if(!d.gmail_thread_id&&d.export_state==='pending')continue;
    try{const copy=await readGmailDraft(client,d);await draftCall(db,'sync',{id:d.id,...copy});synced++;}
    catch(e){await draftCall(db,'error',{id:d.id,error:e instanceof Error?e.message:'Draft needs review'});}
   }
-  for(let i=0;i<createLimit;i++){
+  for(let i=0;i<createLimit&&Date.now()<deadline;i++){
    const claimed=await draftCall(db,'claim');if(claimed.skip)break;const d=claimed.draft as ReviewDraft;
    try{
     // A previous uncertain append is never automatically repeated.
