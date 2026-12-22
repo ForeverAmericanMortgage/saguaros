@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import Image from "next/image";
 import PilotExperience from "./pilot/PilotExperience";
 import Leaderboard from "./Leaderboard";
@@ -15,7 +16,7 @@ const views = ["home", "leaderboard", "fundraising", "tax-credit", "impact", "gu
 type View = typeof views[number] | "public-team";
 // Older links and in-page anchors that open one of the views above.
 const aliases: Record<string, View> = { "supported-charities": "impact", "new-teams": "guide", "event-day": "guide", questions: "guide", register: "captain", team: "captain" };
-const homeAnchors = ["interest", "how-it-works"];
+const homeAnchors = ["interest", "how-it-works", "play", "suit-up"];
 const notices = [
   { tag: "SAVE THE DATE", title: "Olympiad is Friday, April 16, 2027.", body: "We’re back at Scottsdale Stadium. Game schedule, parking and check-in times will be posted here." },
   { tag: "CAPTAINS", title: "First captains’ meeting: early February.", body: "We’ll send the invite with all the details to registered captains." },
@@ -61,9 +62,11 @@ export default function OlympiadHub() {
   const navigate = (next: View) => {
     if (pilotDirty.current && !window.confirm("You have unsaved changes. Leave without saving?")) return;
     pilotDirty.current = false;
-    setView(next); setMenuOpen(false);
-    window.location.assign(`#${next}`);
-    window.scrollTo({ top: 0, behavior: "instant" });
+    const show = () => { setView(next); setMenuOpen(false); };
+    const arrive = () => { window.location.assign(`#${next}`); window.scrollTo({ top: 0, behavior: "instant" }); };
+    // Pages cross-fade where the browser supports it.
+    if (document.startViewTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(() => { flushSync(show); arrive(); });
+    else { show(); arrive(); }
   };
   const nav = (label: string, next: View) => <button className={view === next ? styles.navActive : ""} aria-current={view === next ? "page" : undefined} onClick={()=>navigate(next)}>{label}</button>;
 

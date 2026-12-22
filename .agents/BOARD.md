@@ -317,6 +317,6 @@ T018 validation: five notification tests, rollback SQL checks for two-receipt ga
 
 ## T-018 · 2027 site redesign (preview)
 - Owner Claude · review · claude/optimistic-mccarthy-4s1bue
-- Goal: homepage led by date, countdown, 2026 results and team tracker; short interest form; tax-credit page; member referral links; one consistent 2026 total.
+- Goal: homepage led by date, countdown, 2026 results and team tracker; short interest form; tax-credit page; member referral links; one consistent 2026 total. Round 2: layered stadium hero, scroll story, Pop-a-Shot game with challenge links, company shirt image maker.
 - Files in both trees: OlympiadHub, home/, event.ts, member-referral.ts, interest-model.ts, api/interest, organizer InterestLeads; date copy in pilot/ and OlympiadStories. Also next.config redirects, calendar file, 20261222180000_team_interest migration and tests.
 - Done when: Sean approves the preview. Before merge, apply the team_interest migration to the isolated Olympiad project; until then the form falls back to a prefilled email. 2027 sponsorship prices still needed from Sean. No outreach is sent by any of this.
