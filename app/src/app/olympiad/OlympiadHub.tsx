@@ -5,11 +5,12 @@ import { flushSync } from "react-dom";
 import Image from "next/image";
 import PilotExperience from "./pilot/PilotExperience";
 import Leaderboard from "./Leaderboard";
+// Keep the shared styles above the home pages, whose own styles build on them.
+import styles from "./olympiad.module.css";
 import HomePage from "./home/HomePage";
 import TaxCredit from "./home/TaxCredit";
 import MemberLink from "./home/MemberLink";
 import { captureMember } from "./member-referral";
-import styles from "./olympiad.module.css";
 import { ProductExplorer, ImpactStories, TeamQuestions, RecipientCommunity, NewTeamGuide } from "./OlympiadStories";
 
 const views = ["home", "leaderboard", "fundraising", "tax-credit", "impact", "guide", "teams", "captain", "invite", "signin", "members"] as const;
