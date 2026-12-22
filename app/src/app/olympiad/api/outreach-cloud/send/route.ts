@@ -5,7 +5,7 @@ import {workerAuthorized,workerKey,unseal} from '../../../cloud-outreach/secret'
 import {mailbox,transport} from '../../../cloud-outreach/mailbox';
 import {readGmailDraft,retireGmailDraft,draftCall} from '../../../cloud-outreach/drafts';
 import {retryMailboxRead} from '../../../cloud-outreach/read-retry';
-import {arizonaHoliday,arizonaWeekend,gmailHex,sender,isMailboxDraft,listUnsubscribe} from '../../../cloud-outreach/model';
+import {arizonaHoliday,arizonaWeekend,gmailHex,sender,isMailboxDraft,listUnsubscribe,companyCopies,teammate,automaticSubject} from '../../../cloud-outreach/model';
 import {deliverSenderAlert} from '../../../cloud-outreach/safety';
 import {htmlBody,postalAddress,withFooter} from '../../../cloud-outreach/copy';
 export const runtime='nodejs';export const dynamic='force-dynamic';export const maxDuration=180;
@@ -44,7 +44,8 @@ export async function GET(request:Request){
    const found=await client.search({or:[{from:a.email},{to:a.email},{body:a.email},...(state.thread?[{threadId:BigInt('0x'+state.thread).toString()}]:[])]},{uid:true});
    if(Array.isArray(found)&&found.length){
     const meta=await client.fetchAll(found,{envelope:true,emailId:true,threadId:true,internalDate:true,flags:true,labels:true},{uid:true});
-    const relevant=meta.filter(m=>!isMailboxDraft(m));
+    // Brian's out-of-office replies are not correspondence with the company.
+    const relevant=meta.filter(m=>!isMailboxDraft(m)&&!(teammate((m.envelope?.from||[]).map(x=>x.address?.toLowerCase()))&&automaticSubject(m.envelope?.subject)));
     if(a.step==='initial'&&relevant.length){await call('stop',{id:aid,detail:'Existing correspondence or bounce requires review'});return reply({held:true,reason:'Existing correspondence detected'});}
     const incoming=relevant.find(m=>!(m.envelope?.from||[]).some(x=>x.address?.toLowerCase()===sender));
     if(incoming){await call('stop',{id:aid,detail:'Incoming mailbox response pauses follow-up'});return reply({held:true,reason:'Incoming response detected'});}
@@ -62,7 +63,7 @@ export async function GET(request:Request){
   stage='approval_check';const permitted=await call('before_send',{id:aid,content_hash:copy.content_hash});
   if(!permitted.allowed){await call('cancel_review',{id:aid});return reply({held:true,reason:'Draft changed or chairman hold. Review again.'});}
   stage='smtp';sending=true;
-  const sent=await smtp.sendMail({from:`Sean Caldwell <${sender}>`,to:a.email,subject:a.subject,text,html:htmlBody(text,address),messageId:a.rfc_message_id,headers:{'List-Unsubscribe':listUnsubscribe},...(a.step==='followup'&&reference?{inReplyTo:reference,references:reference}:{})});
+  const sent=await smtp.sendMail({from:`Sean Caldwell <${sender}>`,to:a.email,...companyCopies,subject:a.subject,text,html:htmlBody(text,address),messageId:a.rfc_message_id,headers:{'List-Unsubscribe':listUnsubscribe},...(a.step==='followup'&&reference?{inReplyTo:reference,references:reference}:{})});
   if(!sent.accepted?.some((v:unknown)=>String(v).toLowerCase()===a.email.toLowerCase()))throw Error('Sender receipt unavailable');
   // SMTP acceptance alone is not the tracker receipt. Resolve the exact generated Message-ID in Gmail.
   stage='sent_receipt';const sentFolder=folders.find(f=>f.specialUse==='\\Sent');if(!sentFolder)throw Error('Sent folder unavailable');

@@ -358,6 +358,12 @@ T018 validation: five notification tests, rollback SQL checks for two-receipt ga
 - 2026-12-22: Sean connected Supabase; both scripts (safeguards, then cycle budget) applied to the live project. Research and sending resumed the same day. team_interest is still not applied.
 
 ## T-024 · Businesses only in automated outreach
-- Owner Claude · review · claude/optimistic-mccarthy-4s1bue
+- Owner Claude · done (PR 58, live 2026-12-22) · claude/optimistic-mccarthy-4s1bue
 - Goal: stop cold intros to charities, schools and government (Sean, 2026-12-22: New Pathways for Youth is a charity partner and got one).
 - Files: cloud-outreach/apollo-model.ts (both trees), tests/apollo-cloud.test.cjs. Cause: research never checked organization type.
+
+## T-025 · Copy Brian on every company email
+- Owner Claude · review · claude/optimistic-mccarthy-4s1bue
+- Goal: Brian can help reply (Sean, 2026-12-22). CC and Reply-To on introductions, follow-ups and prepared reply drafts. Replaces the T-019 rule that kept Brian off company email.
+- Files: cloud-outreach/{model,drafts,interest}.ts, api/outreach-cloud/{send,run}/route.ts (both trees), tests.
+- Mail from saguaros.com colleagues is recorded as ours, and their out-of-office replies are ignored. No database script.

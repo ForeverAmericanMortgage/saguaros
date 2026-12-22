@@ -14,7 +14,7 @@ function monitor(messages,{notices=[],installed=true}={}){
  const safety=[],calls=[],mails=[],searches=[];let bodies=0;
  const client={connect:async()=>{},close(){},list:async()=>[{path:'All',specialUse:'\\All'},{path:'Junk',specialUse:'\\Junk'}],getMailboxLock:async p=>{client.p=p;return{release(){}};},
   search:async q=>{if(q.gmraw)return client.p==='All'?notices.map(m=>m.uid):[];searches.push(q);return client.p==='All'?messages.map(m=>m.uid):[];},fetchAll:async ids=>[...messages,...notices].filter(m=>ids.includes(m.uid)),
-  fetchOne:async uid=>{bodies++;return{source:Buffer.from('Subject: Re: Olympiad\r\n\r\n'+messages.find(m=>m.uid===uid).text)};}};
+  fetchOne:async uid=>{bodies++;return{source:Buffer.from('Subject: '+(messages.find(m=>m.uid===uid).subject||'Re: Olympiad')+'\r\n\r\n'+messages.find(m=>m.uid===uid).text)};}};
  const prospects=Array.from({length:1500},(_,i)=>({id:'id'+i,company:'Co '+i,email:`p${i}@co${i}.com`,thread:null}));
  const db={rpc:async(fn,a)=>{if(fn==='organizer_safety_worker'){if(!installed)return{error:{code:'PGRST202'}};calls.push(['safety',a.p_data]);safety.push(a.p_data);return{data:{recorded:true}};}calls.push([a.p_action,a.p_data]);return{data:a.p_action==='claim'?{credential:'x',since:'2026-12-20T00:00:00Z',prospects,seen:['3']}:a.p_action==='message'?{inserted:true,alert:a.p_data.kind==='interested'}:{}};}};
  const safetyModel=load(dir+'cloud-outreach/safety-model.ts');
@@ -34,7 +34,28 @@ test('an oversized backlog is reported instead of marked checked',async()=>{
  const x=await monitor(Array.from({length:5001},(_,i)=>mail(i+10,'x@example.com','')));
  assert.equal(x.res.status,503);assert.ok(!x.calls.some(c=>c[0]==='complete'&&c[1].checked_at));
 });
-test('prospect email is never copied to the recap recipient',()=>{const s=fs.readFileSync(dir+'api/outreach-cloud/send/route.ts','utf8');assert.ok(!/\bcc:|recapCc/.test(s));});
+test('Brian is copied on every email to a company and gets plain replies too',async()=>{
+ const built=await require('nodemailer').createTransport({streamTransport:true,buffer:true}).sendMail({from:model.sender,to:'x@example.com',...model.companyCopies,subject:'s',text:'t'});
+ const p=await require('mailparser').simpleParser(built.message);
+ assert.equal(p.cc.value[0].address,cc);assert.deepEqual(p.replyTo.value.map(a=>a.address),[model.sender,cc]);assert.equal(p.to.value.length,1);
+ for(const f of ['api/outreach-cloud/send/route.ts','cloud-outreach/drafts.ts','cloud-outreach/interest.ts'])assert.match(fs.readFileSync(dir+f,'utf8'),/to:(?:a|draft|p)\.(?:contact_)?email,\.\.\.companyCopies,/);
+});
+test('a reply from Brian counts as ours: no alert, no opt-out, no complaint',async()=>{
+ for(const text of ['I am interested in learning more about your team','No thanks needed, happy to help','I marked this as spam by mistake']){
+  const b=mail(1,'Bess@saguaros.com',text);b.envelope.to=[{address:'p7@co7.com'}];
+  const x=await monitor([b]);const r=x.calls.filter(c=>c[0]==='message');
+  assert.equal(x.res.status,200);assert.equal(r.length,1);assert.equal(r[0][1].outbound,true);assert.equal(r[0][1].prospect_id,'id7');assert.equal(x.safety.length,0);
+ }
+});
+test('out-of-office from Brian never touches a company record',async()=>{
+ const b=mail(1,'bess@saguaros.com','Back Monday');b.envelope.to=[{address:'p7@co7.com'}];b.subject='Automatic reply: A spring team day';
+ const x=await monitor([b]);assert.equal(x.res.status,200);assert.equal(x.calls.filter(c=>c[0]==='message').length,0);
+ assert.equal(model.automaticSubject('Automatic reply: Hi'),true);assert.equal(model.automaticSubject('Re: A spring team day out of the office?'),false);
+});
+test('the company replying with Brian copied is still the company',async()=>{
+ const m=mail(1,'p7@co7.com','Please send an overview');m.envelope.cc=[{address:cc}];
+ const x=await monitor([m]);const r=x.calls.find(c=>c[0]==='message')[1];assert.equal(r.outbound,false);assert.equal(r.kind,'interested');assert.equal(x.mails.length,1);
+});
 test('a spam complaint pauses first, then records an opt-out; the monitor still works before the database script',async()=>{
  const m=[mail(1,'p5@co5.com','I reported this as spam')];
  const x=await monitor(m);assert.equal(x.res.status,200);assert.equal(x.safety[0].kind,'complaint');

@@ -1,6 +1,11 @@
 export const sender='scaldwell@saguaros.com';
-// Copied on Sean's own recaps, reply alerts and sender-stopped alerts only. Never on email to prospects.
+// Brian helps Sean reply, so he is copied on recaps, alerts and every email to a company (Sean, 2026-12-22).
 export const recapCc='bess@saguaros.com';
+// Reply-To names both, so a plain "Reply" from a company reaches Brian too, not only "Reply all".
+export const companyCopies={cc:recapCc,replyTo:[sender,recapCc]};
+// A Saguaros colleague writing to a company is our side of the conversation, never the company's reply.
+export const teammate=(from:(string|undefined)[])=>!from.includes(sender)&&from.some(a=>!!a?.toLowerCase().endsWith('@saguaros.com'));
+export const automaticSubject=(subject='')=>/^\s*(?:automatic reply|auto(?:matic)?[- ]?(?:reply|response)|out of (?:the )?office)/i.test(subject);
 export function gmailHex(id:string){if(!/^\d+$/.test(id))throw Error('Invalid provider ID');return BigInt(id).toString(16);}
 export function replyText(text:string){return text.split(/\r?\n(?:On .{0,250}wrote:|From:|_{5,}|>{1})/i)[0].trim().slice(0,20000);}
 export function htmlText(html:string){return html.replace(/<br\b[^>]*>/gi,'\n').replace(/<\/(?:p|div|tr|blockquote)>/gi,'\n').replace(/<[^>]*>/g,' ').replace(/&#(x[0-9a-f]+|\d+);/gi,(_,n)=>{const cp=n[0].toLowerCase()==='x'?parseInt(n.slice(1),16):+n;return Number.isFinite(cp)&&cp>=0&&cp<=0x10FFFF?String.fromCodePoint(cp):'\uFFFD';}).replace(/&(nbsp|amp|lt|gt|quot|rsquo|lsquo);/gi,entity=>({'nbsp':' ','amp':'&','lt':'<','gt':'>','quot':'"','rsquo':"'",'lsquo':"'"}[entity.slice(1,-1).toLowerCase()]!));}
