@@ -356,3 +356,8 @@ T018 validation: five notification tests, rollback SQL checks for two-receipt ga
 - Captain hub and chairman portal still show these teams as missing a logo. To drop one, delete its line in team-logo-placeholders.ts.
 - Database: the live Olympiad project is `nwonwhyyvqgqxigrskqc`. `qbqnbwknywkfqnblagsa` is the internal hub; never run Olympiad scripts there.
 - 2026-12-22: Sean connected Supabase; both scripts (safeguards, then cycle budget) applied to the live project. Research and sending resumed the same day. team_interest is still not applied.
+
+## T-024 · Businesses only in automated outreach
+- Owner Claude · review · claude/optimistic-mccarthy-4s1bue
+- Goal: stop cold intros to charities, schools and government (Sean, 2026-12-22: New Pathways for Youth is a charity partner and got one).
+- Files: cloud-outreach/apollo-model.ts (both trees), tests/apollo-cloud.test.cjs. Cause: research never checked organization type.
