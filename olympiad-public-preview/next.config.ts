@@ -7,7 +7,7 @@ const previewReads = process.env.VERCEL_ENV === 'preview' ? [
 const nextConfig: NextConfig = {
   // Short addresses for flyers, texts and QR codes.
   async redirects() {
-    return [['/tax-credit', '/#tax-credit'], ['/register', '/#captain'], ['/interested', '/#interest'], ['/members', '/#members'], ['/play', '/#play']]
+    return [['/tax-credit', '/#tax-credit'], ['/register', '/#captain'], ['/interested', '/#interest'], ['/members', '/#members']]
       .map(([source, destination]) => ({ source, destination, permanent: false }));
   },
   async rewrites() {

@@ -16,7 +16,7 @@ const views = ["home", "leaderboard", "fundraising", "tax-credit", "impact", "gu
 type View = typeof views[number] | "public-team";
 // Older links and in-page anchors that open one of the views above.
 const aliases: Record<string, View> = { "supported-charities": "impact", "new-teams": "guide", "event-day": "guide", questions: "guide", register: "captain", team: "captain" };
-const homeAnchors = ["interest", "how-it-works", "play", "suit-up"];
+const homeAnchors = ["interest", "how-it-works"];
 const notices = [
   { tag: "SAVE THE DATE", title: "Olympiad is Friday, April 16, 2027.", body: "We’re back at Scottsdale Stadium. Game schedule, parking and check-in times will be posted here." },
   { tag: "CAPTAINS", title: "First captains’ meeting: early February.", body: "We’ll send the invite with all the details to registered captains." },
