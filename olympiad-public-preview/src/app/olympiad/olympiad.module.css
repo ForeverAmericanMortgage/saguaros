@@ -96,3 +96,25 @@
 }
 
 .homeGallery{display:grid;grid-template-columns:1fr 1.1fr;gap:50px;align-items:center}.homeGallery>div>p{max-width:395px;color:#64715e;font-size:14px;line-height:1.9;margin-top:22px}@media(max-width:1100px){.homeGallery{gap:25px}}@media(max-width:760px){.homeGallery{grid-template-columns:1fr;gap:30px}.homeGallery>div>p{margin-top:14px}}
+
+.barNote{font-style:normal}
+/* Phones and small tablets: readable text, 44px taps, and 16px fields so iPhones don't zoom in on focus. */
+@media(max-width:860px){
+.hub.hub :is(input:not([type=radio],[type=checkbox]),select,textarea){font-size:16px!important}
+.hub.hub :is(.eyebrow,.photoLabel,.photoCredit,.galleryPause,.readingType,.impactNumber>span,.productPrice small,.gallery figcaption small){font-size:13px;letter-spacing:.04em}
+.hub.hub :is(.impactNumber,.impactContext,.impactCards,.historyLinks,.historyRow,.catalogBottom,.partnerDetails,.catalogToolbar) :is(a,p,label,span){font-size:14px}
+.hub.hub .previewBar{font-size:13px}.hub.hub .previewBar :is(span,b,button){font-size:13px}
+.hub.hub .brand small{font-size:9px}
+.hub.hub .footer :is(b,p,span,small,a){font-size:14px}
+.hub.hub .footerContact nav{gap:0 22px;margin:0}
+.hub.hub .footerContact a{display:inline-flex;align-items:center;gap:4px;min-height:44px;font-size:15px}
+/* Padding on an inline link grows the tap area without moving the text around it. */
+:where(.hub main) a{padding-block:12px}
+.hub summary{min-height:44px}
+.hub.hub .previewBar button,.hub.hub .catalogBottom button,.hub.hub .galleryDots button{min-height:44px}
+.hub.hub .previewBar{padding-top:0;padding-bottom:0;min-height:44px}
+.hub.hub .galleryDots button{height:44px;border-width:18px 8px}
+.hub:is([data-view=teams],[data-view=leaderboard]) main :is(h1,h2)+p{margin-top:12px}
+}
+@media(max-width:420px){.barNote{display:none}}
+@media(max-width:380px){.hub.hub .headerActions{padding-left:12px;padding-right:12px;gap:8px}.hub.hub .headerActions button{min-width:0;padding-left:8px;padding-right:8px;gap:6px;white-space:nowrap}.hub.hub .headerActions svg{display:none}}

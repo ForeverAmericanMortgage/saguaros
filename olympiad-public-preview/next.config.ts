@@ -1,9 +1,19 @@
 import type { NextConfig } from 'next';
+// Vercel previews have no database, so they read the live site's public team list. Read-only.
+const previewReads = process.env.VERCEL_ENV === 'preview' ? [
+  { source: '/olympiad/api/pilot', has: [{ type: 'query' as const, key: 'action', value: 'directory' }], destination: 'https://scottsdaleolympiad.com/olympiad/api/pilot' },
+  { source: '/olympiad/api/public-logo', destination: 'https://scottsdaleolympiad.com/olympiad/api/public-logo' },
+] : [];
 const nextConfig: NextConfig = {
+  // Short addresses for flyers, texts and QR codes.
+  async redirects() {
+    return [['/tax-credit', '/#tax-credit'], ['/register', '/#captain'], ['/interested', '/#interest'], ['/members', '/#members']]
+      .map(([source, destination]) => ({ source, destination, permanent: false }));
+  },
   async rewrites() {
     return { beforeFiles: [{ source: '/', has: [{ type: 'host', value: process.env.NODE_ENV === 'development'
       ? '(?:chairman\\.scottsdaleolympiad\\.com|chairman\\.localhost)' : 'chairman\\.scottsdaleolympiad\\.com' }],
-      destination: '/olympiad/organizer' }], afterFiles: [], fallback: [] };
+      destination: '/olympiad/organizer' }, ...previewReads], afterFiles: [], fallback: [] };
   },
 };
 export default nextConfig;

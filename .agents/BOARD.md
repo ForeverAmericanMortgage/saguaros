@@ -314,3 +314,9 @@ T018 validation: five notification tests, rollback SQL checks for two-receipt ga
 - Owner Codex · review · codex/transfer-captain
 - Files in both trees: organizer dashboard, transfer form and styles, transfer-captain route, 20261216170000 migration.
 - Checked Team & captain placement, preview/confirm controls in source, tsc, production build, new-file lint, mirror and rollback-only migration with unauthorized denial. Authenticated transfer and browser verification pending. Apply migration once before deployment. Existing participant links persist. No outreach.
+
+## T-018 · 2027 site redesign (preview)
+- Owner Claude · review · claude/optimistic-mccarthy-4s1bue
+- Goal: first version's look (Rally for the Valley, bold color, team board), which Sean prefers, with a counting scoreboard and light motion. A newcomer gets it in 30 seconds: what Olympiad is, how to register, who is in, where the portal is. Rounded numbers on public pages (25+ years, ~100 teams, ~$700,000, $2 million+); exact results stay on the leaderboard. Also: interest form, tax-credit page, member referral links. Testimonials and team case studies come later, with real material only. Sean rejected a game, shirt maker and graphic effects as gimmicky; keep motion quiet and lead with real photography.
+- Files in both trees: OlympiadHub, home/, event.ts, member-referral.ts, interest-model.ts, api/interest, organizer InterestLeads; date copy in pilot/ and OlympiadStories. Also next.config redirects, calendar file, 20261222180000_team_interest migration and tests.
+- Design approved by Sean 2026-12-22. Sean said to publish 2026-12-22; released by merging PR 53. Next: apply the team_interest migration to the isolated Olympiad project; until then the form falls back to a prefilled email. 2027 sponsorship prices still needed from Sean. No outreach is sent by any of this.
