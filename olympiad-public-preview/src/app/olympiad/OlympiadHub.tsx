@@ -11,6 +11,7 @@ import HomePage from "./home/HomePage";
 import TaxCredit from "./home/TaxCredit";
 import MemberLink from "./home/MemberLink";
 import { captureMember } from "./member-referral";
+import { viewHref, viewPaths, type PageView } from "./pages";
 import { ProductExplorer, ImpactStories, TeamQuestions, RecipientCommunity, NewTeamGuide } from "./OlympiadStories";
 
 const views = ["home", "leaderboard", "fundraising", "tax-credit", "impact", "guide", "teams", "captain", "invite", "signin", "members"] as const;
@@ -26,12 +27,13 @@ const notices = [
 
 function Arrow() { return <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M5 19 19 5M5 5h14v14" /></svg>; }
 
-export default function OlympiadHub() {
+/** page is set on addresses that open straight to one view, such as /tax-credit. */
+export default function OlympiadHub({ page }: { page?: PageView }) {
   const pilotDirty = useRef(false);
   const acceptedHash = useRef("");
   const [publicTeamSlug, setPublicTeamSlug] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
-  const [view, setView] = useState<View>("home");
+  const [view, setView] = useState<View>(page ?? "home");
   useEffect(() => {
     captureMember(window.location.search);
     const dirty = (event: Event) => { pilotDirty.current = Boolean((event as CustomEvent).detail); };
@@ -47,22 +49,28 @@ export default function OlympiadHub() {
       acceptedHash.current = window.location.hash;
       const key = window.location.hash.slice(1);
       if (key === "olympiad-content") return;
+      const next = aliases[key] ?? key;
+      const known = (views as readonly string[]).includes(next);
+      // Every other view belongs to the home page, so leave this address for it.
+      if (page && (known || key.startsWith("team/") || homeAnchors.includes(key)) && next !== page) { window.location.replace(key === "home" ? "/" : `/#${key}`); return; }
       setMenuOpen(false);
       if (key.startsWith("team/")) { setPublicTeamSlug(key.slice(5)); setView("public-team"); window.scrollTo({ top: 0, behavior: "instant" }); return; }
-      const next = aliases[key] ?? key;
-      setView((views as readonly string[]).includes(next) ? next as View : "home");
+      setView(known ? next as View : page ?? "home");
       // The section may not be on screen yet when arriving from another view.
       if (homeAnchors.includes(key)) requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById(key)?.scrollIntoView()));
     };
     sync(); window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
-  }, []);
+  }, [page]);
   useEffect(() => {
     document.getElementById("olympiad-content")?.focus({preventScroll:true});
   }, [view]);
   const navigate = (next: View) => {
+    // Views with their own address load there. The browser itself warns about unsaved changes on the way out.
+    if (next !== page && (page || next in viewPaths)) { window.location.assign(viewHref(next)); return; }
     if (pilotDirty.current && !window.confirm("You have unsaved changes. Leave without saving?")) return;
     pilotDirty.current = false;
+    if (next === page) { setMenuOpen(false); window.scrollTo({ top: 0, behavior: "instant" }); return; }
     const show = () => { setView(next); setMenuOpen(false); };
     const arrive = () => { window.location.assign(`#${next}`); window.scrollTo({ top: 0, behavior: "instant" }); };
     // Pages cross-fade where the browser supports it.
@@ -81,7 +89,7 @@ export default function OlympiadHub() {
     {view === "tax-credit" && <TaxCredit/>}
     {view === "members" && <MemberLink/>}
     {(view === "fundraising" || view === "impact" || view === "guide") && <main>
-      <div className={styles.breadcrumb}><button onClick={()=>navigate("home")}>← Overview</button><span>{view==="fundraising"?"Fundraising":view==="impact"?"Our impact":"Team guide"}</span></div>
+      <div className={styles.breadcrumb}><button onClick={()=>navigate("home")}>← Overview</button><h1>{view==="fundraising"?"Fundraising and sponsorships":view==="impact"?"Our impact":"Olympiad team guide"}</h1></div>
       {view === "fundraising" && <ProductExplorer/>}
       {view === "impact" && <><ImpactStories/><RecipientCommunity/></>}
       {view === "guide" && <><NewTeamGuide/>
@@ -92,6 +100,6 @@ export default function OlympiadHub() {
     {(["teams","captain","signin","invite","public-team"] as View[]).includes(view) && <main><PilotExperience accessIntent={view === "signin" ? "returning" : "new"} mode={view === "public-team" ? "team" : view === "signin" ? "captain" : view as "teams" | "captain" | "invite"} slug={publicTeamSlug} onNavigate={hash=>{window.location.hash=hash;window.scrollTo({top:0,behavior:"instant"});}}/></main>}
     {view === "leaderboard" && <Leaderboard />}
     </div>
-    <footer className={styles.footer}><div><strong>THE SAGUAROS</strong><p>Good people. Doing good for Arizona’s kids.</p></div><div className={styles.footerEvent}><b>OLYMPIAD 2027</b><span>Scottsdale Stadium · Scottsdale, Arizona</span><small>Friday, April 16, 2027. Schedule and check-in times to follow.</small></div><div className={styles.footerContact}><b>Questions?</b><a href="mailto:scaldwell@saguaros.com?subject=Olympiad%202027%20question">scaldwell@saguaros.com</a><nav aria-label="More about Olympiad"><a href="#leaderboard">Past results</a><a href="#tax-credit">Arizona tax credit</a></nav><nav aria-label="Olympiad policies"><a href="/olympiad/privacy">Privacy</a><a href="/olympiad/terms">Terms</a><a href="#members">Saguaros members</a></nav><nav aria-label="The Saguaros on social media"><a href="https://www.instagram.com/thesaguaros" target="_blank" rel="noreferrer">Instagram</a><a href="https://www.facebook.com/thesaguaros" target="_blank" rel="noreferrer">Facebook</a><a href="https://www.linkedin.com/company/thesaguaros" target="_blank" rel="noreferrer">LinkedIn</a><a href="https://www.saguaros.com/" target="_blank" rel="noreferrer">saguaros.com <Arrow/></a></nav></div></footer>
+    <footer className={styles.footer}><div><strong>THE SAGUAROS</strong><p>Good people. Doing good for Arizona’s kids.</p></div><div className={styles.footerEvent}><b>OLYMPIAD 2027</b><span>Scottsdale Stadium · Scottsdale, Arizona</span><small>Friday, April 16, 2027. Schedule and check-in times to follow.</small></div><div className={styles.footerContact}><b>Questions?</b><a href="mailto:scaldwell@saguaros.com?subject=Olympiad%202027%20question">scaldwell@saguaros.com</a><nav aria-label="More about Olympiad"><a href="/team-guide">Team guide</a><a href="/sponsorships">Sponsorships</a><a href="/tax-credit">Arizona tax credit</a><a href={viewHref("leaderboard")}>Past results</a></nav><nav aria-label="Olympiad policies"><a href="/olympiad/privacy">Privacy</a><a href="/olympiad/terms">Terms</a><a href={viewHref("members")}>Saguaros members</a></nav><nav aria-label="The Saguaros on social media"><a href="https://www.instagram.com/thesaguaros" target="_blank" rel="noreferrer">Instagram</a><a href="https://www.facebook.com/thesaguaros" target="_blank" rel="noreferrer">Facebook</a><a href="https://www.linkedin.com/company/thesaguaros" target="_blank" rel="noreferrer">LinkedIn</a><a href="https://www.saguaros.com/" target="_blank" rel="noreferrer">saguaros.com <Arrow/></a></nav></div></footer>
   </div>;
 }

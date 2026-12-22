@@ -334,3 +334,10 @@ T018 validation: five notification tests, rollback SQL checks for two-receipt ga
 - Files: olympiad page, privacy, terms and new event-schema.ts (both trees); robots.ts, sitemap.ts, next.config.ts (deployed app only); tests/search.test.cjs.
 - Home, privacy and terms are searchable. The chairman portal, previews, invite and join links, sign-in and APIs send noindex. /companies stays hidden: older copy marked "outreach preview" with exact figures.
 - Follow-up: tax credit, team guide and sponsorship views live behind #links, so Google sees one page. Real addresses for them would let each rank.
+
+## T-021 · Own addresses for tax credit, team guide and sponsorships
+- Owner Claude · review · claude/optimistic-mccarthy-4s1bue
+- Goal: each topic can be found in Google and shared by link (Sean, 2026-12-22).
+- Files: pages.ts, OlympiadHub, OlympiadStories, home/TaxCredit, page.tsx, olympiad.module.css (both trees); tax-credit/, team-guide/, sponsorships/ routes, sitemap.ts, next.config.ts, tests/search.test.cjs (deployed app only).
+- /sponsorships stays noindex until 2027 prices replace the 2026 ones; then drop `index: false` and add it to the sitemap. Old # links still work.
+- 20726 is Arizona's shared code for designated funds (ADOR 2026 QCO list), not the Saguaros' own, so the page now says to file it with the fund name on the receipt. Sean to confirm the exact fund name.

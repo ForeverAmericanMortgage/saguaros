@@ -30,7 +30,7 @@ export default function TaxCredit() {
       <h2 id="steps-title">How it works</h2>
       <ul>
         <li><h3>Give by April 15, 2027</h3><p>Gifts made by then can count on your 2026 Arizona return. That’s the day before Olympiad.</p></li>
-        <li><h3>Keep your receipt</h3><p>The Saguaros’ code is <b>20726</b>. You’ll need it when you file.</p></li>
+        <li><h3>Keep your receipt</h3><p>You’ll file with code <b>20726</b> and the fund name printed on your receipt. Arizona needs both.</p></li>
         <li><h3>Claim it on Form 321</h3><p>The credit comes off the Arizona income tax you owe. Anything unused can carry forward for up to five years.</p></li>
       </ul>
     </section>
