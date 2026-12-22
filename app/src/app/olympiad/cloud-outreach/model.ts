@@ -1,4 +1,6 @@
 export const sender='scaldwell@saguaros.com';
+// Copied on Sean's own recaps and reply alerts only. Never on email to prospects.
+export const recapCc='bess@saguaros.com';
 export function gmailHex(id:string){if(!/^\d+$/.test(id))throw Error('Invalid provider ID');return BigInt(id).toString(16);}
 export function replyText(text:string){return text.split(/\r?\n(?:On .{0,250}wrote:|From:|_{5,}|>{1})/i)[0].trim().slice(0,20000);}
 export function htmlText(html:string){return html.replace(/<br\b[^>]*>/gi,'\n').replace(/<\/(?:p|div|tr|blockquote)>/gi,'\n').replace(/<[^>]*>/g,' ').replace(/&#(x[0-9a-f]+|\d+);/gi,(_,n)=>{const cp=n[0].toLowerCase()==='x'?parseInt(n.slice(1),16):+n;return Number.isFinite(cp)&&cp>=0&&cp<=0x10FFFF?String.fromCodePoint(cp):'\uFFFD';}).replace(/&(nbsp|amp|lt|gt|quot|rsquo|lsquo);/gi,entity=>({'nbsp':' ','amp':'&','lt':'<','gt':'>','quot':'"','rsquo':"'",'lsquo':"'"}[entity.slice(1,-1).toLowerCase()]!));}
@@ -23,3 +25,11 @@ export function recordableMail(outbound:boolean,flags?:Set<string>,labels?:Set<s
 }
 
 export function isMailboxDraft(m:{flags?:Set<string>;labels?:Set<string>}){return !!(m.flags?.has('\\Draft')||m.labels?.has('\\Draft'));}
+type Tracked={email:string|null;thread:string|null};
+// One lookup for every tracked company, so the reply monitor reads recent mail once instead of searching Gmail per company.
+// The conversation wins over the address, and the first tracked company wins a tie.
+export function prospectMatcher<T extends Tracked>(prospects:T[]){
+ const threads=new Map<string,T>(),emails=new Map<string,T>(),order=new Map(prospects.map((p,i)=>[p,i]));
+ for(const p of prospects){const e=p.email?.toLowerCase();if(p.thread&&!threads.has(p.thread))threads.set(p.thread,p);if(e&&!emails.has(e))emails.set(e,p);}
+ return (thread:string,addresses:string[]):T|undefined=>threads.get(thread)||addresses.map(a=>emails.get(a.toLowerCase())).filter((p):p is T=>!!p).sort((x,y)=>order.get(x)!-order.get(y)!)[0];
+}

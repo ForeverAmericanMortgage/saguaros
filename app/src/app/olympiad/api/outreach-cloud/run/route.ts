@@ -8,11 +8,13 @@ import {syncGmailDrafts} from '../../../cloud-outreach/drafts';
 import {prepareInterestedReply} from '../../../cloud-outreach/interest';
 import {refreshUsage} from '../../../cloud-outreach/usage';
 import {deliverNotification} from '../../../cloud-outreach/notifications';
-import {htmlText,classifyReply,gmailHex,replyText,sender,recordableMail} from '../../../cloud-outreach/model';
+import {htmlText,classifyReply,gmailHex,replyText,sender,recordableMail,prospectMatcher,recapCc} from '../../../cloud-outreach/model';
 export const runtime='nodejs';export const dynamic='force-dynamic';export const maxDuration=180;
 type Prospect={id:string;company:string;email:string;thread:string|null;first_sent:string};
 const reply=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:{'Cache-Control':'private, no-store'}});
 export async function GET(request:Request){
+ // Optional draft work stops here so the run finishes and reply alerts still go out before the 180 second limit.
+ const deadline=Date.now()+120000;
  try{if(!workerAuthorized(request))return reply({error:'Unauthorized'},401);}catch{return reply({error:'Worker not configured'},503);}
  const cfg=pilotConfiguration();if(!cfg.configured)return reply({error:'Worker not configured'},503);
  const db=createClient(cfg.url,cfg.key,{auth:{persistSession:false,autoRefreshToken:false}});
@@ -22,18 +24,16 @@ export async function GET(request:Request){
  let claimed=false,notificationStarted=false,client:ReturnType<typeof mailbox>|undefined;
  try{
   const state=await call('claim');if(state.skip)return reply({skipped:true});claimed=true;
-  const pass=unseal(state.credential);const prospects:Prospect[]=state.prospects;const seen=new Set<string>(state.seen);const since=new Date(state.since);const checked=new Date().toISOString();
+  const pass=unseal(state.credential);const prospects:Prospect[]=state.prospects;const seen=new Set<string>(state.seen);const match=prospectMatcher(prospects);const since=new Date(state.since);const checked=new Date().toISOString();
   client=mailbox(pass);await client.connect();const folders=await client.list();const paths=[...new Set(folders.filter(f=>f.specialUse==='\\All'||f.specialUse==='\\Junk').map(f=>f.path))];
   if(!paths.length)throw Error('Required Gmail mailbox folders not found');
   const alerts:string[]=[];let inserted=0;let complete=true;
   for(const path of paths){const lock=await client.getMailboxLock(path,{readOnly:true});try{
-   for(let i=0;i<prospects.length;i+=20){
-    const group=prospects.slice(i,i+20);const or=group.flatMap(p=>[{from:p.email},{to:p.email},...(p.thread&&/^[a-f0-9]+$/.test(p.thread)?[{threadId:BigInt('0x'+p.thread).toString()}]:[])]);
-    if(!or.length)continue;
-    const found=await client.search({since,or},{uid:true});const ids=Array.isArray(found)?found:[];
-    if(ids.length>200){complete=false;throw Error('Mailbox backlog needs review');}
-    if(!ids.length)continue;
-    const metadata=await client.fetchAll(ids,{uid:true,envelope:true,internalDate:true,emailId:true,threadId:true,flags:true,labels:true},{uid:true});
+   // Read the recent window once and match in memory. Searching per company timed out as the list grew.
+   const found=await client.search({since},{uid:true});const ids=Array.isArray(found)?found:[];
+   if(ids.length>5000){complete=false;throw Error('Mailbox backlog needs review');}
+   for(let i=0;i<ids.length;i+=500){
+    const metadata=await client.fetchAll(ids.slice(i,i+500),{uid:true,envelope:true,internalDate:true,emailId:true,threadId:true,flags:true,labels:true},{uid:true});
     for(const m of metadata){
      if(!m.emailId||!m.threadId)continue;
      const mid=gmailHex(m.emailId),tid=gmailHex(m.threadId);if(seen.has(mid))continue;
@@ -41,7 +41,7 @@ export async function GET(request:Request){
      const outbound=from.includes(sender);
      if(!recordableMail(outbound,m.flags,m.labels))continue;
      const to=m.envelope?.to?.map(a=>a.address?.toLowerCase()).filter(Boolean)||[];
-     const p=prospects.find(p=>p.thread===tid)||prospects.find(p=>(outbound?to:from).includes(p.email.toLowerCase()));if(!p)continue;
+     const p=match(tid,(outbound?to:from) as string[]);if(!p)continue;
      const body=await client.fetchOne(m.uid,{source:{maxLength:100000}},{uid:true});if(!body||!body.source)throw Error('Unable to read a matched reply');
      const parsed=await simpleParser(body.source,{skipHtmlToText:true,skipTextToHtml:true});
      const text=replyText(parsed.text||htmlText(String(parsed.html||'')));const subject=parsed.subject||'';const auto=String(parsed.headers.get('auto-submitted')||'no')!=='no';
@@ -54,9 +54,9 @@ export async function GET(request:Request){
 
   await call('complete',complete?{checked_at:checked}:{error:'Mailbox backlog needs review'});
   client.close();client=undefined;
-  const drafts=await syncGmailDrafts(db,5).then(x=>({...x,error:false})).catch(()=>({error:true}));
-  let interested:unknown;for(let i=0;i<Math.max(1,Math.min(alerts.length,5));i++)interested=await prepareInterestedReply(db).catch(()=>({error:true}));
-  if(alerts.length){notificationStarted=true;await transport(pass).sendMail({from:`Sean Caldwell <${sender}>`,to:sender,subject:`Olympiad outreach: ${alerts.length} new interested repl${alerts.length===1?'y':'ies'}`,text:'Replies remain unsent for your review. Open the Gmail conversation to find its draft. If a draft is missing, check the company notes before creating another.\n\n'+alerts.join('\n\n')+'\n\nChairman tracker: https://chairman.scottsdaleolympiad.com/#prospect-tracker'});}
+  const drafts=await syncGmailDrafts(db,5,deadline).then(x=>({...x,error:false})).catch(()=>({error:true}));
+  let interested:unknown;for(let i=0;i<Math.max(1,Math.min(alerts.length,5))&&Date.now()<deadline;i++)interested=await prepareInterestedReply(db).catch(()=>({error:true}));
+  if(alerts.length){notificationStarted=true;await transport(pass).sendMail({from:`Sean Caldwell <${sender}>`,to:sender,cc:recapCc,subject:`Olympiad outreach: ${alerts.length} new interested repl${alerts.length===1?'y':'ies'}`,text:'Replies remain unsent for your review. Open the Gmail conversation to find its draft. If a draft is missing, check the company notes before creating another.\n\n'+alerts.join('\n\n')+'\n\nChairman tracker: https://chairman.scottsdaleolympiad.com/#prospect-tracker'});}
   return reply({checked:true,recorded:inserted,interest_alerts:alerts.length,drafts,interested});
  }catch{
   if(claimed)await call('complete',{error:notificationStarted?'Notification delivery uncertain. Review new interested replies in the tracker before resending an alert.':'Cloud reply check failed. Verify mailbox access and retry.'}).catch(()=>{});

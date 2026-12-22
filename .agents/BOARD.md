@@ -320,3 +320,10 @@ T018 validation: five notification tests, rollback SQL checks for two-receipt ga
 - Goal: first version's look (Rally for the Valley, bold color, team board), which Sean prefers, with a counting scoreboard and light motion. A newcomer gets it in 30 seconds: what Olympiad is, how to register, who is in, where the portal is. Rounded numbers on public pages (25+ years, ~100 teams, ~$700,000, $2 million+); exact results stay on the leaderboard. Also: interest form, tax-credit page, member referral links. Testimonials and team case studies come later, with real material only. Sean rejected a game, shirt maker and graphic effects as gimmicky; keep motion quiet and lead with real photography.
 - Files in both trees: OlympiadHub, home/, event.ts, member-referral.ts, interest-model.ts, api/interest, organizer InterestLeads; date copy in pilot/ and OlympiadStories. Also next.config redirects, calendar file, 20261222180000_team_interest migration and tests.
 - Design approved by Sean 2026-12-22. Sean said to publish 2026-12-22; released by merging PR 53. Next: apply the team_interest migration to the isolated Olympiad project; until then the form falls back to a prefilled email. 2027 sponsorship prices still needed from Sean. No outreach is sent by any of this.
+
+## T-019 · Outreach restart: faster reply check, cc Brian
+- Owner Claude · review · claude/optimistic-mccarthy-4s1bue
+- Goal: get outreach going again (Sean, 2026-12-22). Sending stopped Nov 30 because research never resumed: PR 51 merged, but its database script (20261208150000_apollo_cycle_budget.sql) appears not to have been run. Sean runs it in Supabase.
+- Files in both trees: outreach-cloud/run and research routes, cloud-outreach/{model,drafts,notifications}.ts; tests/reply-monitor.test.cjs.
+- Change: the reply monitor reads the recent mailbox window once and matches companies in memory instead of about 140 Gmail searches; draft work stops at 120 seconds. Brian Ess is copied on recaps and reply alerts, never on prospect email. Caps, hours, copy and approvals unchanged.
+- Follow-up: PR 46 (safety pause) still open and needs its own database script.
