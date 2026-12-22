@@ -58,3 +58,7 @@
 
 /* Autosave status stays with the roster instead of covering fields on phones. */
 .rosterActions { position: static; box-shadow: none; }
+
+@media(max-width:860px){.eyebrow.eyebrow{font-size:13px}}
+/* White logos get a navy backing so they show on the white tile. */
+.publicLogo img[data-light]{background:#132038}

@@ -5,6 +5,7 @@ import { EVENT, daysToGameDay } from '../event';
 import { Count, useSeen } from './motion';
 import InterestForm from './InterestForm';
 import styles from './home.module.css';
+import { markLightLogo } from '../light-logo';
 
 type Destination = 'captain' | 'teams' | 'tax-credit' | 'fundraising' | 'impact' | 'guide' | 'leaderboard' | 'members';
 type Team = { id: string; slug: string; company: string; logo_url?: string };
@@ -16,19 +17,6 @@ const day = [
   { title: 'Give back.', body: 'What your team raises goes to children’s charities right here in Arizona.', src: '/olympiad/event-2026-1.jpg', alt: 'Eight teammates with their arms around each other on the stadium grass', position: '50% 60%' },
 ];
 const initials = (name: string) => name.split(/\s+/).map(word => word[0]).slice(0, 2).join('').toUpperCase();
-
-// White-on-transparent logos vanish on a white tile, so those tiles get a dark background.
-function markLightLogo(image: HTMLImageElement) {
-  try {
-    const canvas = document.createElement('canvas'); canvas.width = canvas.height = 32;
-    const context = canvas.getContext('2d', { willReadFrequently: true })!;
-    context.drawImage(image, 0, 0, 32, 32);
-    const { data } = context.getImageData(0, 0, 32, 32);
-    let light = 0, visible = 0, clear = 0;
-    for (let i = 0; i < data.length; i += 4) { if (data[i + 3] < 128) { clear++; continue; } visible++; if (Math.min(data[i], data[i + 1], data[i + 2]) > 225) light++; }
-    if (clear && visible && light / visible > .9) image.dataset.light = '';
-  } catch {}
-}
 
 export default function HomePage({ onNavigate }: { onNavigate: (view: Destination) => void }) {
   const [days, setDays] = useState<number | null>(null);
@@ -80,7 +68,7 @@ export default function HomePage({ onNavigate }: { onNavigate: (view: Destinatio
       {count > 0 && <ul className={styles.wall}>
         {teams!.slice(0, 23).map(team => <li key={team.id}><a href={`#team/${team.slug}`} aria-label={team.company}>
           {/* eslint-disable-next-line @next/next/no-img-element -- captain uploads come from an API route */}
-          {team.logo_url ? <img src={team.logo_url} alt="" loading="lazy" onLoad={e => markLightLogo(e.currentTarget)}/> : <span aria-hidden="true">{initials(team.company)}</span>}
+          {team.logo_url ? <img src={team.logo_url} alt="" loading="lazy" fetchPriority="low" onLoad={e => markLightLogo(e.currentTarget)}/> : <span aria-hidden="true">{initials(team.company)}</span>}
           <small>{team.company}</small></a></li>)}
         <li><button onClick={() => onNavigate('captain')}><span aria-hidden="true">+</span><small>Your company</small></button></li>
       </ul>}

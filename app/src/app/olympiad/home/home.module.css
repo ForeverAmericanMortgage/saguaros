@@ -110,6 +110,7 @@
 
 @media(max-width:860px){
  .heroCopy,.split,.day ul,.tax,.interest,.home .taxHero,.home .member{grid-template-columns:minmax(0,1fr)}
+ .hero .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:460px}.hero .actions .gold{grid-column:1/-1}.hero .actions :is(.ghost,.calendar){justify-content:center;padding:10px 6px;font-size:15px!important;white-space:nowrap}
  .heroPhoto{height:88vw;margin-top:-50px}.heroPhoto img{object-position:62% 80%}
  .board{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:-40px}.board div:first-child{grid-column:1/-1;flex-direction:row-reverse;align-items:center;gap:14px}.board div:first-child dt{font-size:18px}.board div:nth-child(even){border-left:0}.board div:nth-child(n+4){border-top:1px solid #ffffff24}
  .day li{aspect-ratio:1}
