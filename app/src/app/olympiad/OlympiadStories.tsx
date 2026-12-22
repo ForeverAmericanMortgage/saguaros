@@ -17,7 +17,7 @@ export function ProductExplorer() {
 
 export function ImpactStories() {
   return <section className={`${styles.section} ${styles.impactSection}`} id="impact">
-    <div className={styles.impactLead}><div><span className={styles.eyebrow}>THE REASON WE PLAY</span><h2>The competition ends.<br/><em>The good keeps going.</em></h2><p>Every business brings something to the field. Together, that energy supports a bigger mission: helping Arizona’s children.</p></div><div className={styles.impactNumber}><span>2026 OLYMPIAD · REPORTED RESULT</span><strong>$699,772</strong><p>raised in one season of giving and competition</p><a href="https://frontdoorsmedia.com/community/the-saguaros-olympiad-sets-new-fundraising-record/" target="_blank" rel="noreferrer">Read the 2026 recap · Frontdoors ↗</a></div></div>
+    <div className={styles.impactLead}><div><span className={styles.eyebrow}>THE REASON WE PLAY</span><h2>The competition ends.<br/><em>The good keeps going.</em></h2><p>Every business brings something to the field. Together, that energy supports a bigger mission: helping Arizona’s children.</p></div><div className={styles.impactNumber}><span>2026 OLYMPIAD · REPORTED RESULT</span><strong>~$700,000</strong><p>raised in one season of giving and competition</p><a href="https://frontdoorsmedia.com/community/the-saguaros-olympiad-sets-new-fundraising-record/" target="_blank" rel="noreferrer">Read the 2026 recap · Frontdoors ↗</a></div></div>
     <details className={styles.storyDisclosure}><summary>Giving in action · explore four grant stories <span>+</span></summary><div className={styles.impactContext}><span className={styles.eyebrow}>GIVING IN ACTION</span><h3>Real support. Beyond the field.</h3><p>Published examples of broader Saguaros giving across different years and grant cycles. These figures are not additive and do not represent confirmed Olympiad 2027 allocations.</p></div>
     <div className={styles.impactCards}>{[
       ["2025 GRANT CYCLE", "$750,000", "29 charities. A wider circle of care.", "The announced giving cycle supported Arizona nonprofits working with children and families—extending well beyond the eight partners featured below.", "https://arizonadigitalfreepress.com/the-saguaros-give-750k-to-29-childrens-charities-this-giving-cycle/", "Read the grant announcement"],
@@ -37,7 +37,7 @@ export function TeamQuestions() {
     ["Do we need the whole roster to sign up?", "No. Your captain can start with the company and team details, then add participants, email addresses, phone numbers, shirt sizes and male/female shirt fit. Incomplete roster details remain visible for follow-up."],
     ["How will we know where we stand?", "For this registration phase, the public directory shows businesses that opt in. Live fundraising totals and industry cup standings will follow when purchase attribution is connected. No fundraising is collected in this pilot."],
     ["Can we purchase a 2027 package now?", "The packages shown here are historical examples. Confirmed 2027 pricing, availability, purchase links and team-credit instructions will be added before sales open."],
-    ["When is the event?", "The 2027 date and final schedule are still to be announced. This hub will bring together event-day details, captain updates and important deadlines."],
+    ["When is the event?", "Friday, April 16, 2027 at Scottsdale Stadium. The schedule and check-in times will be posted here and sent to captains."],
   ].map(([q,a])=><details key={q}><summary>{q}<span>+</span></summary><p>{a}</p></details>)}</div></section>;
 }
 
