@@ -4,6 +4,7 @@ import { chairmanAccess } from '../../auth/chairman-access';
 import { PROOF_COOKIE } from '../../auth/chairman-proof';
 import { cookies } from 'next/headers';
 import * as validate from '../../pilot/validation';
+import { publicLogo } from '../../team-logo-placeholders';
 
 export const dynamic = 'force-dynamic';
 const headers = { 'Cache-Control': 'private, no-store', 'Vary': 'Cookie, Origin' };
@@ -50,14 +51,14 @@ export async function GET(request: Request) {
         if (error) throw error;
         const urls=await logoUrls(client,(data??[]).map(t=>t.id));
         return reply({ active:false, teams:(data??[]).map(team=>({id:team.id,name:team.team_name,slug:team.slug,
-          category:industries.find(i=>i.id===team.industry_id)?.name??'Other businesses',totalCents:0,logo_url:urls.get(team.id)})),
+          category:industries.find(i=>i.id===team.industry_id)?.name??'Other businesses',totalCents:0,logo_url:publicLogo(team.id,urls.get(team.id))})),
           message:'Fundraising opens soon. Participating teams are not ranked yet.' });
       }
       const { data, error } = await client.from('fundraising_leaderboard').select('*').eq('event_id', event.id).order('total_cents', { ascending: false }).limit(500);
       if (error) throw error;
       const urls=await logoUrls(client,(data??[]).map(t=>t.team_id));
       return reply({ active:true, teams:(data??[]).map(team=>({id:team.team_id,name:team.team_name,slug:team.slug,
-        category:industries.find(i=>i.id===team.industry_id)?.name??'Other businesses',totalCents:Number(team.total_cents),logo_url:urls.get(team.team_id)})) });
+        category:industries.find(i=>i.id===team.industry_id)?.name??'Other businesses',totalCents:Number(team.total_cents),logo_url:publicLogo(team.team_id,urls.get(team.team_id))})) });
     }
     if (action === 'directory' || action === 'team') {
       let query = client.from('team_directory').select(publicColumns).eq('event_id', event.id).order('team_name').limit(500);
@@ -65,8 +66,8 @@ export async function GET(request: Request) {
       const { data, error } = await query;
       if (error) throw error;
       const urls = await logoUrls(client,(data??[]).map(t=>t.id));
-      if (action === 'team') return data?.[0] ? reply({ team: {...map(data[0]),logo_url:urls.get(data[0].id)} }) : reply({ error: 'This team page is not public or could not be found.' }, 404);
-      return reply({ teams: (data ?? []).map(t=>({...map(t),logo_url:urls.get(t.id)})), configured: true });
+      if (action === 'team') return data?.[0] ? reply({ team: {...map(data[0]),logo_url:publicLogo(data[0].id,urls.get(data[0].id))} }) : reply({ error: 'This team page is not public or could not be found.' }, 404);
+      return reply({ teams: (data ?? []).map(t=>({...map(t),logo_url:publicLogo(t.id,urls.get(t.id))})), configured: true });
     }
     if (action === 'organizer') {
       const access = await chairmanAccess(client);

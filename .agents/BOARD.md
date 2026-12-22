@@ -348,3 +348,9 @@ T018 validation: five notification tests, rollback SQL checks for two-receipt ga
 - Files in both trees: cloud-outreach/{model,safety,safety-model,notifications}.ts, outreach-cloud/{run,send,safety} routes, organizer/{SenderSafety,ProspectTracker}.tsx, 20261222200000_outreach_sender_safeguards.sql; tests/sender-safety.{test.cjs,sql}, reply-monitor and notifications tests, docs/outreach-sender-runbook.md (deployed app only).
 - Changes from PR 46: Brian copied on stopped-sender alerts; no alerts on weekends or holidays; a mailbox error alerts only after 10 minutes; mail from saguaros.com never counts as an abuse notice; works before the script is run (holidays on, automatic pause off).
 - Order: publish, run 20261222200000 in Supabase, then the restart script 20261208150000.
+
+## T-023 · Stand-in logos for teams without one
+- Owner Claude · review · claude/optimistic-mccarthy-4s1bue
+- Goal: no blank tiles on the public team wall (Sean, 2026-12-22). Six logos from the companies' own websites; a captain's upload always wins.
+- Files in both trees: team-logo-placeholders.ts, api/pilot/route.ts, public/olympiad/teams/; tests/team-logos.test.cjs (deployed app only).
+- Captain hub and chairman portal still show these teams as missing a logo. To drop one, delete its line in team-logo-placeholders.ts.
