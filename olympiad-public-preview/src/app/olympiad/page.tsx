@@ -3,7 +3,7 @@ import OlympiadHub from "./OlympiadHub";
 
 const title = "Scottsdale Olympiad 2027 | Rally for the Valley";
 const description =
-  "Bring your team to Scottsdale Stadium this spring for field games, friendly rivalry and a day that raises money for Arizona's kids. Register your team today.";
+  "Bring your team to Scottsdale Stadium on Friday, April 16, 2027 for field games, friendly rivalry and a day that raises money for Arizona's kids. Register your team today.";
 const shareImage = "/olympiad/og-olympiad-2027.jpg";
 
 export const metadata: Metadata = {

@@ -44,7 +44,7 @@ export function CaptainProgress({ steps, approval }: { steps: ProgressStep[]; ap
    <ul>
     <li><strong>Chairman review</strong><span>{approvalCopy}</span></li>
     <li><strong>Fundraising</strong><span>$3,000 team minimum. Opens later in the season; nothing to collect yet.</span></li>
-    <li><strong>Game day</strong><span>Scottsdale Stadium. 2027 date to be announced.</span></li>
+    <li><strong>Game day</strong><span>Friday, April 16, 2027 at Scottsdale Stadium.</span></li>
    </ul>
   </details>
  </section>;
@@ -54,7 +54,7 @@ export function ShareKit({ company, slug, approved, isPublic, onInviteRival, onO
  const [status, setStatus] = useState('');
  const live = approved && isPublic;
  const url = typeof window === 'undefined' ? '' : `${window.location.origin}/#team/${encodeURIComponent(slug)}`;
- const message = `We’re taking the field! ${company} is building a team for Scottsdale Olympiad 2027, a spring field day at Scottsdale Stadium supporting Arizona children’s charities. Meet our team: ${url}`;
+ const message = `We’re taking the field! ${company} is building a team for Scottsdale Olympiad 2027, a field day on April 16 at Scottsdale Stadium supporting Arizona children’s charities. Meet our team: ${url}`;
  async function copy(text: string, label: string) {
   try { await navigator.clipboard.writeText(text); setStatus(`${label} copied.`); } catch { setStatus(`Copy this ${label.toLowerCase()}: ${text}`); }
  }

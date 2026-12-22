@@ -1,0 +1,14 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//The Saguaros//Scottsdale Olympiad 2027//EN
+BEGIN:VEVENT
+UID:olympiad-2027@scottsdaleolympiad.com
+DTSTAMP:20261222T000000Z
+DTSTART;VALUE=DATE:20270416
+DTEND;VALUE=DATE:20270417
+SUMMARY:Scottsdale Olympiad 2027
+LOCATION:Scottsdale Stadium\, 7408 E Osborn Rd\, Scottsdale\, AZ 85251
+DESCRIPTION:Field games with Valley companies for Arizona's kids. Schedule and check-in times to follow at https://scottsdaleolympiad.com
+URL:https://scottsdaleolympiad.com
+END:VEVENT
+END:VCALENDAR
