@@ -1,0 +1,12 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const ts=require('typescript');
+const m={exports:{}};
+new Function('module','exports',ts.transpileModule(fs.readFileSync(path.resolve(__dirname,'../src/app/visit-url.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(m,m.exports);
+const {countedUrl,opensRegistration}=m.exports;
+const site='https://scottsdaleolympiad.com';
+test('public pages are counted without query or hash',()=>{assert.equal(countedUrl(site+'/?member=pat-lee#captain'),site+'/');assert.equal(countedUrl(site+'/sponsorships/'),site+'/sponsorships');});
+test('private pages and hosts are never counted',()=>{for(const url of [site+'/olympiad/invite#secret',site+'/olympiad/join#secret',site+'/olympiad/organizer',site+'/olympiad/auth/confirm?token=x','https://chairman.scottsdaleolympiad.com/','https://olympiad-2027-preview.vercel.app/','http://localhost:3000/','nope'])assert.equal(countedUrl(url),null,url);});
+test('registration opens from any of its links',()=>{for(const h of ['#captain','#register','#team'])assert.ok(opensRegistration(h));for(const h of ['','#signin','#team/acme'])assert.ok(!opensRegistration(h));});
