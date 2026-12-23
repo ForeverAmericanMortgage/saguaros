@@ -1,13 +1,14 @@
 "use client";
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import PublicTeamLogo from './pilot/PublicTeamLogo';
 import results from './data/results-2026.json';
 import styles from './Leaderboard.module.css';
 
 type Entry = { id: string; name: string; category: string; totalCents: number; slug?: string; logo_url?:string };
-const dollars = (cents: number) => new Intl.NumberFormat('en-US', {style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2}).format(cents/100);
+const dollars = (cents: number) => new Intl.NumberFormat('en-US', {style:'currency',currency:'USD',maximumFractionDigits:0}).format(cents/100);
 export default function Leaderboard() {
   const [year,setYear]=useState<2026|2027>(2026);
+  const opened=useRef(false); // Once the 2027 race is live, open on it. Visitors can still switch back.
   const [category,setCategory]=useState('All categories');
   const [search,setSearch]=useState('');
   const [limit,setLimit]=useState(15);
@@ -28,7 +29,7 @@ export default function Leaderboard() {
       try{
         const response=await fetch('/olympiad/api/pilot?action=leaderboard',{cache:'no-store'});
         const data=await response.json();if(!response.ok)throw new Error('Standings unavailable');
-        if(mounted){setCurrent(data.teams??[]);setActive(data.active===true);setError('');setLoading(false);setUpdated(new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}));}
+        if(mounted){if(data.active===true&&!opened.current){opened.current=true;setYear(2027);}setCurrent(data.teams??[]);setActive(data.active===true);setError('');setLoading(false);setUpdated(new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}));}
       }catch{if(mounted){setError('2027 standings are temporarily unavailable. Please try again shortly.');setLoading(false);}}finally{pending=false;}
     }
     void refresh();const timer=window.setInterval(()=>void refresh(),60000);
@@ -44,12 +45,12 @@ export default function Leaderboard() {
   const leaders=categories.map(c=>{const teams=sorted.filter(t=>t.category===c);return{category:c,team:teams[0],tied:teams.filter(t=>t.totalCents===teams[0]?.totalCents).length>1};}).filter(l=>l.team && l.team.totalCents>0);
   const spotlight=leaders[spot%Math.max(1,leaders.length)];
   useEffect(()=>{if(paused||interacting||reduced||leaders.length<2)return;const timer=window.setInterval(()=>{if(!document.hidden)setSpot(s=>s+1);},8000);return()=>window.clearInterval(timer);},[paused,interacting,reduced,leaders.length]);
-  const changeYear=(value:2026|2027)=>{setYear(value);setCategory('All categories');setSearch('');setLimit(15);setSpot(0);};
+  const changeYear=(value:2026|2027)=>{opened.current=true;setYear(value);setCategory('All categories');setSearch('');setLimit(15);setSpot(0);};
   const selectCategory=(value:string)=>{setCategory(value);setLimit(15);};
   const total=entries.reduce((sum,t)=>sum+t.totalCents,0);
   return <main className={styles.page}>
     <header className={styles.intro}><span className={styles.eyebrow}>RALLY FOR THE VALLEY</span><h1>The giving games.</h1><p>Local businesses. Friendly rivalry. A lasting impact for Arizona’s children.</p></header>
-    <div className={styles.years} role="group" aria-label="Leaderboard season">{([2026,2027] as const).map(y=><button key={y} aria-pressed={year===y} onClick={()=>changeYear(y)}><strong>{y}</strong><span>{y===2026?'Final results':'Teams joining'}</span></button>)}</div>
+    <div className={styles.years} role="group" aria-label="Leaderboard season">{([2026,2027] as const).map(y=><button key={y} aria-pressed={year===y} onClick={()=>changeYear(y)}><strong>{y}</strong><span>{y===2026?'Final results':active?'Live now':'Teams joining'}</span></button>)}</div>
     <section className={styles.summary} aria-label={`${year} fundraising summary`}>
       <div><span>{year===2026?'2026 REPORTED SUPPORT':active?'2027 VERIFIED TEAM SUPPORT':'2027 STARTING LINE'}</span><strong>{year===2026?dollars(results.reportTotalCents):active?dollars(total):'The next chapter.'}</strong><p>{year===2026?'The foundation for an even bigger year.':active?'Verified transactions credited to publicly listed teams.':'Meet the businesses preparing to take the field.'}</p></div>
       <div className={styles.summaryAside}><strong>{year===2027&&(loading||(!current.length&&error))?'—':entries.length}</strong><span>{year===2026?'team entries in the report':'public participating teams'}</span><small>{year===2026?`${dollars(results.teamTotalCents)} credited to teams`:active?'Totals refresh every minute.':'Fundraising opens soon.'}</small></div>

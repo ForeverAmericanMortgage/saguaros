@@ -4,6 +4,7 @@ import { chairmanAccess } from '../../auth/chairman-access';
 import { PROOF_COOKIE } from '../../auth/chairman-proof';
 import { cookies } from 'next/headers';
 import * as validate from '../../pilot/validation';
+import { ledgerEntry } from '../../fundraising-model';
 import { publicLogo } from '../../team-logo-placeholders';
 
 export const dynamic = 'force-dynamic';
@@ -44,7 +45,7 @@ export async function GET(request: Request) {
   }
   try {
     const { client, event, industries, map } = await context();
-    if (action === 'status') return reply({ enabled: config.enabled, registration_open: event.registration_open, configured: true, pilot_only: false, google_sign_in_enabled: process.env.OLYMPIAD_GOOGLE_SIGN_IN_ENABLED === 'true', microsoft_sign_in_enabled: process.env.OLYMPIAD_MICROSOFT_SIGN_IN_ENABLED === 'true', fundraising_active: event.fundraising_active, industries: industries.map(i => i.name) });
+    if (action === 'status') return reply({ enabled: config.enabled, registration_open: event.registration_open, configured: true, pilot_only: false, google_sign_in_enabled: process.env.OLYMPIAD_GOOGLE_SIGN_IN_ENABLED === 'true', fundraising_active: event.fundraising_active, industries: industries.map(i => i.name) });
     if (action === 'leaderboard') {
       if (!event.fundraising_active) {
         const { data, error } = await client.from('team_directory').select(publicColumns).eq('event_id',event.id).order('team_name').limit(500);
@@ -68,6 +69,18 @@ export async function GET(request: Request) {
       const urls = await logoUrls(client,(data??[]).map(t=>t.id));
       if (action === 'team') return data?.[0] ? reply({ team: {...map(data[0]),logo_url:publicLogo(data[0].id,urls.get(data[0].id))} }) : reply({ error: 'This team page is not public or could not be found.' }, 404);
       return reply({ teams: (data ?? []).map(t=>({...map(t),logo_url:publicLogo(t.id,urls.get(t.id))})), configured: true });
+    }
+    if (action === 'fundraising') {
+      const access = await chairmanAccess(client);
+      if (!access.ok) return reply({ error: 'Invited chairman Google access is required.' }, access.status);
+      const [{ data: entries, error: entriesError }, { data: totals, error: totalsError }] = await Promise.all([
+        client.from('fundraising_ledger').select('id,team_id,amount_cents,olympiad_team_raw,status,created_at').eq('event_id',event.id).eq('source_namespace','chairman').order('created_at',{ascending:false}).limit(100),
+        client.from('team_fundraising_totals').select('team_id,total_cents').eq('event_id',event.id),
+      ]);
+      if (entriesError || totalsError) throw entriesError || totalsError;
+      return reply({ active: event.fundraising_active,
+        total_cents: (totals ?? []).reduce((sum,t) => sum + Number(t.total_cents),0),
+        entries: (entries ?? []).map(e => ({id:e.id,team_id:e.team_id,amount_cents:Number(e.amount_cents),note:e.olympiad_team_raw,status:e.status,created_at:e.created_at})) });
     }
     if (action === 'organizer') {
       const access = await chairmanAccess(client);
@@ -161,21 +174,14 @@ export async function POST(request: Request) {
     if (!data || typeof data !== 'object' || Array.isArray(data)) return reply({ error: 'Invalid request.' }, 400);
     const { client, event, industries } = await context();
     if (data.action === 'sign-out') { (await cookies()).delete(PROOF_COOKIE); const { error } = await client.auth.signOut({scope:'local'}); if (error) throw error; return reply({ ok: true }); }
-    if (data.action === 'google-sign-in' || data.action === 'microsoft-sign-in') {
-      const microsoft = data.action === 'microsoft-sign-in';
-      const label = microsoft ? 'Microsoft' : 'Google';
-      const enabled = microsoft ? process.env.OLYMPIAD_MICROSOFT_SIGN_IN_ENABLED : process.env.OLYMPIAD_GOOGLE_SIGN_IN_ENABLED;
-      if (enabled !== 'true') return reply({ error: `${label} sign-in is not available yet. Please use another sign-in option.` }, 503);
+    if (data.action === 'google-sign-in') {
+      if (process.env.OLYMPIAD_GOOGLE_SIGN_IN_ENABLED !== 'true') return reply({ error: 'Google sign-in is not available right now. Please use an email link.' }, 503);
       const { data: oauth, error } = await client.auth.signInWithOAuth({
-        provider: microsoft ? 'azure' : 'google',
+        provider: 'google',
         options: { redirectTo: `${SITE_URL}/olympiad/auth/callback`, skipBrowserRedirect: true,
-          ...(microsoft ? { scopes: 'openid email profile' } : {}),
           queryParams: { prompt: 'select_account' } },
       });
-      if (error || !oauth.url) return reply({ error: `${label} sign-in could not start. Please try again or use an email link.` }, 503);
-      (await cookies()).set('olympiad-sign-in-provider', microsoft ? 'microsoft' : 'google', {
-        httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/', maxAge: 600,
-      });
+      if (error || !oauth.url) return reply({ error: 'Google sign-in could not start. Please try again or use an email link.' }, 503);
       return reply({ url: oauth.url });
     }
     if (data.action === 'sign-in') {
@@ -188,7 +194,7 @@ export async function POST(request: Request) {
     }
     const { data: { user }, error: userError } = await client.auth.getUser();
     if (userError || !user || !user.email_confirmed_at) return reply({ error: 'Please sign in with your verified email first.' }, 401);
-    if (['review-team', 'save-followup', 'set-goal'].includes(String(data.action))) {
+    if (['review-team', 'save-followup', 'set-goal', 'record-fundraising', 'remove-fundraising', 'set-fundraising-live'].includes(String(data.action))) {
       const access = await chairmanAccess(client);
       if (!access.ok) return reply({ error: 'Invited chairman Google access is required.' }, access.status);
     }
@@ -226,6 +232,30 @@ export async function POST(request: Request) {
       if (error?.code === '23505' || (!error && !saved)) return reply({ error: 'This follow-up changed in another session. Load the latest saved follow-up before editing again.' },409);
       if (error) throw error;
       return reply({ok:true, followup:saved});
+    }
+    if (data.action === 'record-fundraising') {
+      const { data: team, error: teamError } = await client.from('teams').select('id,team_name').eq('id',validate.uuid(data.team_id)).eq('event_id',event.id).maybeSingle();
+      if (teamError) throw teamError;
+      if (!team) return reply({ error: 'Team not found.' },404);
+      const { error } = await client.from('fundraising_ledger').insert(ledgerEntry(event.id,team,data.amount,data.note));
+      if (error?.code === '23505') return reply({ error: 'This team already has an entry with that note, so it was not added twice. If this is new money, make the note different.' },409);
+      if (error) throw error;
+      return reply({ok:true});
+    }
+    if (data.action === 'remove-fundraising') {
+      // Voiding keeps the record and takes the amount off the board. The note is freed so a corrected entry can reuse it.
+      const id = validate.uuid(data.entry_id);
+      const { data: removed, error } = await client.from('fundraising_ledger').update({status:'void',source_entry_key:`void:${id}`}).eq('id',id).eq('event_id',event.id).eq('source_namespace','chairman').eq('status','posted').select('id').maybeSingle();
+      if (error) throw error;
+      if (!removed) return reply({ error: 'That entry was already removed. Refresh to see the latest.' },409);
+      return reply({ok:true});
+    }
+    if (data.action === 'set-fundraising-live') {
+      if (typeof data.active !== 'boolean') throw new validate.PilotInputError('Choose whether the leaderboard is live.');
+      const { data: saved, error } = await client.from('event_editions').update({fundraising_active:data.active}).eq('id',event.id).select('fundraising_active').maybeSingle();
+      if (error) throw error;
+      if (!saved) return reply({ error: 'The leaderboard setting could not be saved.' },403);
+      return reply({ok:true,active:saved.fundraising_active});
     }
     if (data.action === 'set-goal') {
       const { data: membership, error: membershipError } = await client.from('organizer_memberships').select('user_id').eq('user_id', user.id).maybeSingle();

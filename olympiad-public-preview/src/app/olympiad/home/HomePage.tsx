@@ -4,6 +4,8 @@ import Image from 'next/image';
 import { EVENT, daysToGameDay } from '../event';
 import { Count, useSeen } from './motion';
 import InterestForm from './InterestForm';
+import FundraisingRace from './FundraisingRace';
+import { useLive } from './useLive';
 import styles from './home.module.css';
 import { markLightLogo } from '../light-logo';
 
@@ -20,14 +22,13 @@ const initials = (name: string) => name.split(/\s+/).map(word => word[0]).slice(
 
 export default function HomePage({ onNavigate }: { onNavigate: (view: Destination) => void }) {
   const [days, setDays] = useState<number | null>(null);
-  const [teams, setTeams] = useState<Team[] | null>(null);
+  const { data: directory, updated } = useLive<{ teams: Team[] }>('directory');
+  const teams = directory?.teams;
   useEffect(() => {
     const tick = () => setDays(daysToGameDay());
     tick();
     const timer = window.setInterval(tick, 60000);
-    let mounted = true;
-    fetch('/olympiad/api/pilot?action=directory').then(r => r.ok ? r.json() : Promise.reject()).then(data => { if (mounted) setTeams(data.teams ?? []); }).catch(() => {});
-    return () => { mounted = false; window.clearInterval(timer); };
+    return () => window.clearInterval(timer);
   }, []);
   const board = useSeen<HTMLDListElement>();
   const field = useSeen<HTMLDivElement>();
@@ -57,8 +58,8 @@ export default function HomePage({ onNavigate }: { onNavigate: (view: Destinatio
 
     <section className={styles.teams} aria-labelledby="teams-title">
       <div className={styles.split}>
-        <h2 id="teams-title">{count ? `${count} ${count === 1 ? 'team is' : 'teams are'} on the board.` : 'The 2027 field is filling up.'}</h2>
-        <p>We’re going for {EVENT.teamGoal}. Every industry is welcome, and the top fundraiser in each one takes home a cup.</p>
+        <div>{count > 0 && <p className={styles.live}><i aria-hidden="true"/>Live · updated {updated}</p>}<h2 id="teams-title">{count ? `${count} ${count === 1 ? 'team is' : 'teams are'} on the board.` : 'The 2027 field is filling up.'}</h2></div>
+        <p>See who’s in. New teams show up here as soon as they’re approved, and we’re going for {EVENT.teamGoal}.</p>
       </div>
       <div className={styles.field} ref={field} role="img" aria-label={count ? `${count} teams listed toward a goal of ${EVENT.teamGoal}` : `Goal: ${EVENT.teamGoal} teams`}>
         {[25, 50, 75, 100, 125].map(mark => <i key={mark} style={{ left: `${mark / EVENT.teamGoal * 100}%` }}><b>{mark}</b></i>)}
@@ -72,8 +73,10 @@ export default function HomePage({ onNavigate }: { onNavigate: (view: Destinatio
           <small>{team.company}</small></a></li>)}
         <li><button onClick={() => onNavigate('captain')}><span aria-hidden="true">+</span><small>Your company</small></button></li>
       </ul>}
-      <div className={styles.actions}><button className={styles.outline} onClick={() => onNavigate('teams')}>See all teams</button><button className={styles.link} onClick={() => onNavigate('leaderboard')}>2026 final standings</button></div>
+      <div className={styles.actions}><button className={styles.outline} onClick={() => onNavigate('teams')}>See all teams</button></div>
     </section>
+
+    <FundraisingRace onNavigate={onNavigate}/>
 
     <section className={styles.ask} id="how-it-works" aria-labelledby="ask-title">
       <h2 id="ask-title">What you’re signing up for</h2>

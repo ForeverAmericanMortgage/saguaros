@@ -374,7 +374,13 @@ T018 validation: five notification tests, rollback SQL checks for two-receipt ga
 - Files: cloud-outreach/{copy,apollo-model}.ts (both trees), tests. Drafts queued before the change keep the old text until they are regenerated in the database after deploy.
 
 ## T-027 · Count visits to the public site
-- Owner Claude · review · claude/optimistic-mccarthy-4s1bue
+- Owner Claude · done (PR 61) · claude/optimistic-mccarthy-4s1bue
 - Goal: see whether outreach brings people to the site and to registration (Sean, 2026-12-23).
 - Files: olympiad-public-preview/{package.json,package-lock.json}, src/app/{layout,Visits}.tsx, src/app/visit-url.ts, tests/visits.test.cjs, olympiad/privacy (both trees).
 - Vercel Web Analytics. Only the public pages are counted, with everything after ? and # removed. The chairman portal, invites, roster links and sign-in are never counted.
+
+## T-028 · Two-way sign-in and live boards
+- Owner Claude · review · claude/optimistic-mccarthy-4s1bue
+- Goal: captains sign in with Google or an email link only; the home page shows who is in and who is raising the most, live (Sean, 2026-12-23).
+- Files: olympiad (both trees): api/pilot, auth/callback, pilot/PilotExperience, home/{HomePage,FundraisingRace,useLive}, Leaderboard, fundraising-model, organizer/{OrganizerDashboard,FundraisingDesk}, privacy, terms; tests/{captain-signin,fundraising-model}.test.cjs; docs/captain-sign-in.md.
+- Microsoft sign-in retired (2 finished, about 10 stalled). No database change: the Fundraising tab uses the existing ledger. The 2027 leaderboard stays off until Sean presses Go live.
