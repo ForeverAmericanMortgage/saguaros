@@ -380,7 +380,13 @@ T018 validation: five notification tests, rollback SQL checks for two-receipt ga
 - Vercel Web Analytics. Only the public pages are counted, with everything after ? and # removed. The chairman portal, invites, roster links and sign-in are never counted.
 
 ## T-028 · Two-way sign-in and live boards
-- Owner Claude · review · claude/optimistic-mccarthy-4s1bue
+- Owner Claude · done (PR 62, live 2026-12-23) · claude/optimistic-mccarthy-4s1bue
 - Goal: captains sign in with Google or an email link only; the home page shows who is in and who is raising the most, live (Sean, 2026-12-23).
 - Files: olympiad (both trees): api/pilot, auth/callback, pilot/PilotExperience, home/{HomePage,FundraisingRace,useLive}, Leaderboard, fundraising-model, organizer/{OrganizerDashboard,FundraisingDesk}, privacy, terms; tests/{captain-signin,fundraising-model}.test.cjs; docs/captain-sign-in.md.
 - Microsoft sign-in retired (2 finished, about 10 stalled). No database change: the Fundraising tab uses the existing ledger. The 2027 leaderboard stays off until Sean presses Go live.
+
+## T-029 · Automatic answers to club member replies
+- Owner Claude · review · claude/optimistic-mccarthy-4s1bue
+- Goal: when a club member answers Sean's "Olympiad '27" check-in, reply in Sean's approved wording with their own one-pager and textable picture (Sean asked for this, 2026-12-23).
+- Files: cloud-outreach/{club,club-model}.ts, api/outreach-cloud/run/route.ts (both trees), tests/{club-reply,reply-monitor}.test.cjs, migration 20261223190000_club_auto_reply.sql (both trees).
+- Ships off and does nothing until the migration runs and `olympiad_private.club_reply_settings.mode` is `draft` or `auto`. In `auto` only a short clear yes or "I'll get back to you" sends; all else is an unsent draft. One reply per member, 15 minute wait, 8 AM to 8 PM Arizona, none on holidays, and never after Sean has replied. Member emails and files are loaded into the database, never committed.

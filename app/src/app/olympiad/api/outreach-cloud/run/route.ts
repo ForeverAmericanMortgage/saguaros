@@ -6,6 +6,7 @@ import {workerAuthorized,workerKey,unseal} from '../../../cloud-outreach/secret'
 import {mailbox,transport} from '../../../cloud-outreach/mailbox';
 import {syncGmailDrafts} from '../../../cloud-outreach/drafts';
 import {prepareInterestedReply} from '../../../cloud-outreach/interest';
+import {answerClubReplies} from '../../../cloud-outreach/club';
 import {refreshUsage} from '../../../cloud-outreach/usage';
 import {deliverNotification} from '../../../cloud-outreach/notifications';
 import {htmlText,classifyReply,complaintReply,gmailHex,replyText,sender,recordableMail,prospectMatcher,recapCc,isMailboxDraft,teammate} from '../../../cloud-outreach/model';
@@ -76,7 +77,8 @@ export async function GET(request:Request){
   const drafts=await syncGmailDrafts(db,5,deadline).then(x=>({...x,error:false})).catch(()=>({error:true}));
   let interested:unknown;for(let i=0;i<Math.max(1,Math.min(alerts.length,5))&&Date.now()<deadline;i++)interested=await prepareInterestedReply(db).catch(()=>({error:true}));
   if(alerts.length){notificationStarted=true;await transport(pass).sendMail({from:`Sean Caldwell <${sender}>`,to:sender,cc:recapCc,subject:`Olympiad outreach: ${alerts.length} new interested repl${alerts.length===1?'y':'ies'}`,text:'Replies remain unsent for your review. Open the Gmail conversation to find its draft. If a draft is missing, check the company notes before creating another.\n\n'+alerts.join('\n\n')+'\n\nChairman tracker: https://chairman.scottsdaleolympiad.com/#prospect-tracker'});}
-  return reply({checked:true,recorded:inserted,interest_alerts:alerts.length,drafts,interested});
+  const club=await answerClubReplies(db,deadline).catch(()=>({error:true}));
+  return reply({checked:true,recorded:inserted,interest_alerts:alerts.length,drafts,interested,club});
  }catch{
   if(claimed)await call('complete',{error:notificationStarted?'Notification delivery uncertain. Review new interested replies in the tracker before resending an alert.':'Cloud reply check failed. Verify mailbox access and retry.'}).catch(()=>{});
   return reply({error:'Cloud reply check failed. Review the chairman monitor status.'},503);
