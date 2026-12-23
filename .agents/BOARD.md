@@ -369,6 +369,12 @@ T018 validation: five notification tests, rollback SQL checks for two-receipt ga
 - Mail from saguaros.com colleagues is recorded as ours, and their out-of-office replies are ignored. No database script.
 
 ## T-026 · Introduction email uses the website's figures
-- Owner Claude · review · claude/optimistic-mccarthy-4s1bue
+- Owner Claude · done · claude/optimistic-mccarthy-4s1bue
 - Goal: 25+ years, over $2 million raised, around 100 teams (Sean, 2026-12-22). Was 30 years, $1 million granted, 100 businesses.
 - Files: cloud-outreach/{copy,apollo-model}.ts (both trees), tests. Drafts queued before the change keep the old text until they are regenerated in the database after deploy.
+
+## T-027 · Count visits to the public site
+- Owner Claude · review · claude/optimistic-mccarthy-4s1bue
+- Goal: see whether outreach brings people to the site and to registration (Sean, 2026-12-23).
+- Files: olympiad-public-preview/{package.json,package-lock.json}, src/app/{layout,Visits}.tsx, src/app/visit-url.ts, tests/visits.test.cjs, olympiad/privacy (both trees).
+- Vercel Web Analytics. Only the public pages are counted, with everything after ? and # removed. The chairman portal, invites, roster links and sign-in are never counted.
