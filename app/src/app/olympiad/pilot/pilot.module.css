@@ -62,3 +62,10 @@
 @media(max-width:860px){.eyebrow.eyebrow{font-size:13px}}
 /* White logos get a navy backing so they show on the white tile. */
 .publicLogo img[data-light]{background:#132038}
+
+/* Two ways in: Google, or a link to any inbox. */
+.captainAccess .formCard{max-width:540px}
+.access{display:grid;gap:16px;max-width:460px}.access>p{margin:0}.access .primary,.googleButton{width:100%;min-height:52px;font-size:16px}
+.googleButton{display:flex;align-items:center;justify-content:center;gap:12px;background:#fff;color:#1e2b46;border:1.5px solid #8b978d;border-radius:6px;font-family:inherit;font-weight:600;cursor:pointer}.googleButton:hover{border-color:#286747;background:#f7faf5}.googleButton:disabled{opacity:.6;cursor:wait}
+.access input::placeholder{font-weight:400;color:#6b776e}
+.accessOr{display:flex;align-items:center;gap:12px;font-size:14px!important}.accessOr:before,.accessOr:after{content:"";flex:1;border-top:1px solid #d6ddcc}

@@ -137,3 +137,19 @@
  }
 }
 @media(prefers-reduced-motion:reduce){.home *{transition:none!important}}
+/* Live boards: who is in, and who is raising the most. */
+.live{display:flex;align-items:center;gap:9px;margin:0 0 10px;font-size:15px;font-weight:600;color:var(--grass)}
+.live i{width:10px;height:10px;border-radius:50%;background:#2f9a55;animation:pulse 2s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #2f9a5580}70%,100%{box-shadow:0 0 0 9px #2f9a5500}}
+.race{background:#eef3ea;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px 6vw;align-items:center}
+.race>div>p:not(.live){font-size:18px;max-width:42ch}.race .actions{margin-top:24px}
+.race ol{list-style:none;margin:0;padding:0;display:grid;gap:18px}
+.race li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start}
+.race li>b{font-size:26px;line-height:1.15;font-weight:650;color:var(--grass)}
+.race li div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 16px;align-items:baseline;font-size:18px}.race li span{font-weight:600}.race li strong{font-size:20px}
+.race li i{grid-column:1/-1;height:12px;border-radius:6px;background:#d5e0d0;overflow:hidden}.race li u{display:block;height:100%;border-radius:6px;background:var(--grass);transform-origin:left}
+.race li:first-child u{background:var(--gold)}
+.raceEmpty{padding:28px;border:2px dashed var(--grass);border-radius:10px;font-size:18px}
+@media(max-width:860px){.race{grid-template-columns:minmax(0,1fr)}.race li div{font-size:16px}.race li strong{font-size:18px}}
+@media(prefers-reduced-motion:no-preference){.race u{transform:scaleX(0);transition:transform .9s cubic-bezier(.2,.7,.2,1)}.race ol[data-seen] u{transform:none}}
+@media(prefers-reduced-motion:reduce){.live i{animation:none}}

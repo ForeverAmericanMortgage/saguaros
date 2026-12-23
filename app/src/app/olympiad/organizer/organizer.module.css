@@ -65,3 +65,4 @@
 .transfer input,.transfer button {box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:10px;border:1px solid #acbfaf;border-radius:7px;background:white;color:#183631;font-size:16px}
 .transfer button[type=submit] {background:#00583e;color:white;font-weight:650}
 .transfer button:disabled {opacity:.65}
+@media(max-width:600px){.workspaceNav{grid-template-columns:repeat(3,minmax(0,1fr))}.workspaceNav button{font-size:14px}}
