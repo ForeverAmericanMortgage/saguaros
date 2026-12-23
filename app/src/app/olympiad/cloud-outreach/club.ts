@@ -5,7 +5,7 @@ import type {SupabaseClient} from '@supabase/supabase-js';
 import {mailbox,transport} from './mailbox';
 import {workerKey,unseal} from './secret';
 import {notInstalled} from './safety-model';
-import {arizonaHoliday,gmailHex,htmlText,replyText,sender} from './model';
+import {gmailHex,htmlText,replyText,sender} from './model';
 import {automatic,classifyClub,clubCopy,clubHours,clubSubject,clubTurn} from './club-model';
 type State={skip?:boolean;mode:'draft'|'auto';credential:string;since:string;members:string[]};
 type Guide={missing?:boolean;name:string;pdf:string;png:string};
@@ -14,7 +14,8 @@ type Guide={missing?:boolean;name:string;pdf:string;png:string};
 export async function answerClubReplies(db:SupabaseClient,deadline:number,now=new Date()){
  const call=async(action:string,data:Record<string,unknown>={})=>{const r=await db.rpc('organizer_club_worker',{p_key:workerKey(),p_action:action,p_data:data});
   if(r.error&&notInstalled(r.error))return {skip:true};if(r.error)throw Error('Club ledger unavailable');return r.data;};
- if(!clubHours(now)||arizonaHoliday(now))return {skipped:true};
+ // Club replies go out every day, holidays included (Sean, 2026-12-23). Company outreach still skips holidays.
+ if(!clubHours(now))return {skipped:true};
  const state=await call('start') as State;if(state.skip)return {skipped:true};
  const members=new Set(state.members),pass=unseal(state.credential),client=mailbox(pass);let sent=0,drafted=0;
  try{

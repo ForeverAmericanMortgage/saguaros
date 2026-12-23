@@ -17,9 +17,8 @@ test('only a short clear yes or a promise to get back is answered automatically'
  for(const s of ['Olympiad outreach: 1 new interested reply',"Re: Olympiad '27 budget",'Re: Olympiad'])assert.ok(!club.clubSubject(s));
  for(const k of ['yes','later','no','review'])assert.ok(!/https?:|\.com|[\u2013\u2014]/.test(club.clubCopy(k)));
 });
-const at=min=>+noon-min*60000;
 async function run({texts=['All will be back'],extra=[],mode='auto',now=noon,ago=30,claim={id:'c1'},guide,cc,auto,installed=true,accepted=[pal],throwSend}={}){
- const calls=[],mails=[],drafts=[];let uid=0;
+ const calls=[],mails=[],drafts=[],at=min=>+now-min*60000;let uid=0;
  const M=(from,min,o={})=>({uid:++uid,emailId:String(uid),threadId:'500',flags:new Set(),labels:new Set(o.draft?['\\Draft']:[]),internalDate:new Date(at(min)),envelope:{subject:"Re: Olympiad '27",from:[{address:from}],to:[{address:sean}],cc},text:o.text,auto});
  const box=[M(sean,500),...texts.map((t,i)=>M(pal,ago+texts.length-1-i,{text:t})),...extra.map(e=>M(e.from,e.min,e))];
  const client={connect:async()=>{},close(){},list:async()=>[{path:'All',specialUse:'\\All'},{path:'Drafts',specialUse:'\\Drafts'}],getMailboxLock:async()=>({release(){}}),
@@ -41,8 +40,11 @@ test('anything unclear is saved as a draft and never sent',async()=>{
 });
 test('Sean comes first, and nothing goes out early, twice, at night or while switched off',async()=>{
  const answered=await run({extra:[{from:sean,min:5}]});assert.equal(answered.did('answered').length,1);
- for(const x of [answered,await run({extra:[{from:sean,min:5,draft:true}]}),await run({ago:5}),await run({claim:{skip:true}}),await run({mode:'off'}),await run({installed:false}),await run({auto:true}),await run({texts:['stop emailing me']}),await run({now:new Date('2026-12-25T19:00:00Z')}),await run({now:new Date('2026-12-28T06:00:00Z')}),await run({guide:{missing:true}})]){assert.equal(x.mails.length,0);assert.equal(x.drafts.length,0);}
+ for(const x of [answered,await run({extra:[{from:sean,min:5,draft:true}]}),await run({ago:5}),await run({claim:{skip:true}}),await run({mode:'off'}),await run({installed:false}),await run({auto:true}),await run({texts:['stop emailing me']}),await run({now:new Date('2026-12-28T06:00:00Z')}),await run({guide:{missing:true}})]){assert.equal(x.mails.length,0);assert.equal(x.drafts.length,0);}
 });
 test('an uncertain send is recorded and not repeated',async()=>{
  for(const o of [{throwSend:true},{accepted:[]}]){const x=await run(o);assert.equal(x.mails.length,1);assert.equal(x.did('complete')[0].state,'uncertain');}
+});
+test('holidays and weekends are answered like any other day',async()=>{
+ for(const d of ['2026-12-24','2026-12-25','2026-12-26','2027-01-01']){const now=new Date(d+'T19:00:00Z'),x=await run({now});assert.equal(x.mails.length,1,d);}
 });
