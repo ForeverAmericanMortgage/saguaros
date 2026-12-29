@@ -397,6 +397,12 @@ T018 validation: five notification tests, rollback SQL checks for two-receipt ga
 - Files: cloud-outreach/copy.ts and 20261229010000_followup_event_date.sql (both trees), tests/followup-wording.test.cjs (deployed app only).
 - Order: merge, wait for the deploy, delete old follow-up drafts in Gmail, then run the migration on the live Olympiad project. Both before Monday, January 4, 2027, the next sending day after New Year's. All of it was done on 2026-12-28 with Sean's approval.
 
+## T-034 · One-tap sharing for club members
+- Owner Claude · review · claude/member-share
+- Goal: Sean asked to make it as easy as possible for a member to text or email their network, and to sign up a team (2026-12-28).
+- Files: home/{MemberLink.tsx,home.module.css}, member-referral.ts (both trees), tests/member-share.test.cjs (deployed app only).
+- The buttons open the member's own texting or email app with the message written; the site sends nothing. Links from the plain name now also match members listed with "(P)".
+
 ## T-033 · Squarespace orders on the live leaderboard
 - Owner Claude · in progress (go-live) · claude/squarespace-leaderboard
 - Goal: the hub sends Olympiad orders to the fundraising leaderboard every 10 minutes; unclear ones wait in the Fundraising tab (started by Sean, 2026-12-28).
