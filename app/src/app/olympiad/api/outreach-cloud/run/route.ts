@@ -9,7 +9,7 @@ import {prepareInterestedReply} from '../../../cloud-outreach/interest';
 import {answerClubReplies} from '../../../cloud-outreach/club';
 import {refreshUsage} from '../../../cloud-outreach/usage';
 import {deliverNotification} from '../../../cloud-outreach/notifications';
-import {htmlText,classifyReply,complaintReply,gmailHex,replyText,sender,recordableMail,prospectMatcher,recapCc,isMailboxDraft,teammate} from '../../../cloud-outreach/model';
+import {htmlText,classifyReply,complaintReply,gmailHex,replyText,sender,recordableMail,prospectMatcher,recapCc,isMailboxDraft,teammate,needsReply,replyAlert} from '../../../cloud-outreach/model';
 import {deliverSenderAlert,safetyCall} from '../../../cloud-outreach/safety';
 import {abuseNoticeQuery,ownDomain} from '../../../cloud-outreach/safety-model';
 export const runtime='nodejs';export const dynamic='force-dynamic';export const maxDuration=180;
@@ -32,7 +32,7 @@ export async function GET(request:Request){
   const pass=unseal(state.credential);const prospects:Prospect[]=state.prospects;const seen=new Set<string>(state.seen);const match=prospectMatcher(prospects);const since=new Date(state.since);const checked=new Date().toISOString();
   client=mailbox(pass);await client.connect();const folders=await client.list();const paths=[...new Set(folders.filter(f=>f.specialUse==='\\All'||f.specialUse==='\\Junk').map(f=>f.path))];
   if(!paths.length)throw Error('Required Gmail mailbox folders not found');
-  const alerts:string[]=[];let inserted=0;let complete=true;
+  const alerts:string[]=[],replies:string[]=[];let inserted=0;let complete=true;
   for(const path of paths){const lock=await client.getMailboxLock(path,{readOnly:true});try{
    // Read the recent window once and match in memory. Searching per company timed out as the list grew.
    const found=await client.search({since},{uid:true});const ids=Array.isArray(found)?found:[];
@@ -59,6 +59,8 @@ export async function GET(request:Request){
      const kind=complaint?'opted_out':classifyReply(subject,text,auto);const occurred=new Date(m.internalDate||parsed.date||Date.now()).toISOString();
      const result=await call('message',{message_id:mid,thread_id:tid,prospect_id:p.id,outbound,kind,occurred_at:occurred,subject,body:text});seen.add(mid);
      if(result.inserted)inserted++;if(result.alert)alerts.push(`${p.company}\n${text.slice(0,1000)}\nReview draft / conversation: https://mail.google.com/mail/u/?authuser=scaldwell%40saguaros.com#all/${tid}\nNext step: review the unsent response, then arrange a short call if appropriate. No call is booked.\nCompany brief and next step: https://chairman.scottsdaleolympiad.com/#prospect-tracker\nFind: ${p.company}`);
+     // A reply we can't sort, like "How about Monday?", still needs an answer, so it is alerted too.
+     else if(needsReply(result,outbound,kind))replies.push(`${p.company}\n${text.slice(0,1000)}\nConversation: https://mail.google.com/mail/u/?authuser=scaldwell%40saguaros.com#all/${tid}`);
     }
    }
    // Provider abuse reports and spam complaints may not come from a tracked address.
@@ -76,9 +78,9 @@ export async function GET(request:Request){
   client.close();client=undefined;
   const drafts=await syncGmailDrafts(db,5,deadline).then(x=>({...x,error:false})).catch(()=>({error:true}));
   let interested:unknown;for(let i=0;i<Math.max(1,Math.min(alerts.length,5))&&Date.now()<deadline;i++)interested=await prepareInterestedReply(db).catch(()=>({error:true}));
-  if(alerts.length){notificationStarted=true;await transport(pass).sendMail({from:`Sean Caldwell <${sender}>`,to:sender,cc:recapCc,subject:`Olympiad outreach: ${alerts.length} new interested repl${alerts.length===1?'y':'ies'}`,text:'Replies remain unsent for your review. Open the Gmail conversation to find its draft. If a draft is missing, check the company notes before creating another.\n\n'+alerts.join('\n\n')+'\n\nChairman tracker: https://chairman.scottsdaleolympiad.com/#prospect-tracker'});}
+  if(alerts.length||replies.length){notificationStarted=true;await transport(pass).sendMail({from:`Sean Caldwell <${sender}>`,to:sender,cc:recapCc,...replyAlert(alerts,replies)});}
   const club=await answerClubReplies(db,deadline).catch(()=>({error:true}));
-  return reply({checked:true,recorded:inserted,interest_alerts:alerts.length,drafts,interested,club});
+  return reply({checked:true,recorded:inserted,interest_alerts:alerts.length,reply_alerts:replies.length,drafts,interested,club});
  }catch{
   if(claimed)await call('complete',{error:notificationStarted?'Notification delivery uncertain. Review new interested replies in the tracker before resending an alert.':'Cloud reply check failed. Verify mailbox access and retry.'}).catch(()=>{});
   return reply({error:'Cloud reply check failed. Review the chairman monitor status.'},503);

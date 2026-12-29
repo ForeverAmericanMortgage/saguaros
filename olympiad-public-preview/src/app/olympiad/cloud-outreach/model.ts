@@ -57,3 +57,15 @@ export function prospectMatcher<T extends Tracked>(prospects:T[]){
  for(const p of prospects){const e=p.email?.toLowerCase();if(p.thread&&!threads.has(p.thread))threads.set(p.thread,p);if(e&&!emails.has(e))emails.set(e,p);}
  return (thread:string,addresses:string[]):T|undefined=>threads.get(thread)||addresses.map(a=>emails.get(a.toLowerCase())).filter((p):p is T=>!!p).sort((x,y)=>order.get(x)!-order.get(y)!)[0];
 }
+
+// A new message from a company that is not a no, a bounce or an automatic answer, and was not already alerted as interested.
+export function needsReply(result:{inserted?:boolean;alert?:boolean},outbound:boolean,kind:string){return !!result.inserted&&!result.alert&&!outbound&&kind==='reply';}
+// One email to Sean and Brian: interested companies first, then replies with no draft that still need an answer.
+export function replyAlert(interested:string[],replies:string[]){
+ const total=interested.length+replies.length,count=(n:number)=>`${n} new ${interested.length&&!replies.length?'interested ':''}repl${n===1?'y':'ies'}`;
+ const parts=[
+  ...(interested.length?['INTERESTED\nReplies remain unsent for your review. Open the Gmail conversation to find its draft. If a draft is missing, check the company notes before creating another.',...interested]:[]),
+  ...(replies.length?['NEEDS YOUR ANSWER\nThese companies wrote back. No draft was made, so please read and answer them.',...replies]:[]),
+  'Chairman tracker: https://chairman.scottsdaleolympiad.com/#prospect-tracker'];
+ return {subject:`Olympiad outreach: ${count(total)}`,text:parts.join('\n\n')};
+}
