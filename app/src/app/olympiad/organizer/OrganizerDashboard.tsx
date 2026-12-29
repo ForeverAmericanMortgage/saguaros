@@ -12,14 +12,15 @@ import ReturningTeams from './ReturningTeams';
 import ProspectTracker from './ProspectTracker';
 import InterestLeads from './InterestLeads';
 import FundraisingDesk from './FundraisingDesk';
+import ReferralLeaderboard from './ReferralLeaderboard';
 import PeopleDirectory, { TeamRoster, type DirectoryTeam } from './PeopleDirectory';
 
 type Followup = { status: string; assigned_to: string; notes: string; next_follow_up: string | null; updated_at: string };
 type ClubMember = { id: string; name: string };
 type MemberCredit = { member_id: string; member_name: string; team_count: number; total_cents: number };
-type ChairmanView = 'overview' | 'teams' | 'fundraising' | 'outreach' | 'people' | 'planning';
-const chairmanViews: {id:ChairmanView;label:string;description:string}[] = [{id:'overview',label:'Overview',description:'Start with the teams that need your attention.'},{id:'teams',label:'Teams',description:'Review registrations, complete rosters and support captains.'},{id:'fundraising',label:'Fundraising',description:'Add money raised and run the live leaderboard.'},{id:'outreach',label:'Outreach',description:'Track new prospects, follow up with interested companies and recruit returning teams.'},{id:'people',label:'People',description:'Find captains, participants and missing contact or shirt details.'},{id:'planning',label:'Planning',description:'Review the season timeline, industry mix and fundraising targets.'}];
-const viewForHash:Record<string,ChairmanView> = {'#overview':'overview','#team-directory':'teams','#team-actions':'overview','#fundraising':'fundraising','#prospect-tracker':'outreach','#new-company-outreach':'outreach','#returning-teams':'outreach','#communication-overview':'outreach','#people-directory':'people','#season-plan':'planning'};
+type ChairmanView = 'overview' | 'teams' | 'referrals' | 'fundraising' | 'outreach' | 'people' | 'planning';
+const chairmanViews: {id:ChairmanView;label:string;description:string}[] = [{id:'overview',label:'Overview',description:'Start with the teams that need your attention.'},{id:'teams',label:'Teams',description:'Review registrations, complete rosters and support captains.'},{id:'referrals',label:'Referrals',description:'See which club members are bringing in teams.'},{id:'fundraising',label:'Fundraising',description:'Add money raised and run the live leaderboard.'},{id:'outreach',label:'Outreach',description:'Track new prospects, follow up with interested companies and recruit returning teams.'},{id:'people',label:'People',description:'Find captains, participants and missing contact or shirt details.'},{id:'planning',label:'Planning',description:'Review the season timeline, industry mix and fundraising targets.'}];
+const viewForHash:Record<string,ChairmanView> = {'#overview':'overview','#team-directory':'teams','#team-actions':'overview','#referrals':'referrals','#fundraising':'fundraising','#prospect-tracker':'outreach','#new-company-outreach':'outreach','#returning-teams':'outreach','#communication-overview':'outreach','#people-directory':'people','#season-plan':'planning'};
 type TeamHistory = 'unclassified' | 'new' | 'returning';
 const historyLabels: Record<TeamHistory,string> = {unclassified:'Not yet classified',new:'New team',returning:'Returning team'};
 type Review = { participation_history: TeamHistory; referring_club_member_id: string | null; referring_club_member_name: string; status: 'pending' | 'approved' | 'needs_changes' | 'declined'; message: string; version: number };
@@ -30,7 +31,7 @@ async function readResponse(response: Response) { const data = await response.js
 const money = (cents: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: cents % 100 ? 2 : 0 }).format(cents / 100);
 export default function OrganizerPage() {
   const [view,setView] = useState<ChairmanView>('overview');
-  function chooseView(next:ChairmanView){setView(next);window.history.replaceState(null,'',next==='overview'?'#overview':next==='teams'?'#team-directory':next==='fundraising'?'#fundraising':next==='outreach'?'#new-company-outreach':next==='people'?'#people-directory':'#season-plan');}
+  function chooseView(next:ChairmanView){setView(next);window.history.replaceState(null,'',next==='overview'?'#overview':next==='teams'?'#team-directory':next==='referrals'?'#referrals':next==='fundraising'?'#fundraising':next==='outreach'?'#new-company-outreach':next==='people'?'#people-directory':'#season-plan');}
   const [teams, setTeams] = useState<Team[]>([]);
   const [clubMembers, setClubMembers] = useState<ClubMember[]>([]);
   const [memberCredit, setMemberCredit] = useState<MemberCredit[]>([]);
@@ -101,6 +102,7 @@ export default function OrganizerPage() {
         <section><strong>{activeTeams.reduce((sum,t)=>sum+t.complete,0)}</strong><span>Complete participant profiles</span><small>Communication permission tracked separately</small></section>
       </div>
       <div hidden={view!=='outreach'}><InterestLeads active={view==='outreach'}/><details id="new-company-outreach" className={styles.sectionDisclosure}><summary><strong>New company outreach</strong><span>Who we contacted, what happened, and the next step.</span></summary><ProspectTracker active={view==='outreach'} teams={teams} onAccessDenied={clearPrivateOverview}/></details><ReturningTeams teams={teams} /></div>
+      <div hidden={view!=='referrals'}><ReferralLeaderboard active={view==='referrals'} teams={teams} onAccessDenied={clearPrivateOverview} onConfirmed={(teamId,member)=>{setTeams(current=>current.map(team=>team.id===teamId?{...team,referring_club_member_id:member.id,referring_club_member_name:member.name}:team));setCreditNeedsRefresh(true);}}/></div>
       <div hidden={view!=='fundraising'}><FundraisingDesk active={view==='fundraising'} teams={teams} onLiveChange={setFundraisingActive}/></div>
       <div hidden={view!=='people'}><PeopleDirectory teams={teams} /></div>
       <section id="team-actions" hidden={view!=='overview'}><h2>Action items</h2><p>Choose an action to open the matching teams.</p><div className={styles.actionGrid}>
