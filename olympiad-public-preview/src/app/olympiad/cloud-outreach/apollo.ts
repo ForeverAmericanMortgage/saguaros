@@ -15,7 +15,12 @@ export async function apolloBalance(key:string){
  return p.num_credits_remaining as number;
 }
 export const apolloSearch=(page:number)=>({person_locations:['Phoenix, Arizona, US','Scottsdale, Arizona, US','Tempe, Arizona, US','Mesa, Arizona, US','Chandler, Arizona, US'],person_titles:['owner','founder','president','human resources director','people operations director'],include_similar_titles:false,organization_locations:['Arizona, US'],organization_num_employees_ranges:['11,50','51,200','201,500'],contact_email_status:['verified'],page,per_page:100});
-export function apolloCall(db:SupabaseClient){return async(action:string,data:Record<string,unknown>={})=>{const r=await db.rpc('organizer_apollo_worker',{p_key:workerKey(),p_action:action,p_data:data});if(r.error)throw Error('Apollo research ledger unavailable');return r.data;};}
+// Names the step and the database code (57014 is a time limit) so a failure can be traced. Row data and the key are never included.
+function researchError(action:string,e:{code?:string;message?:string}){
+ const code=e.code||'no code';console.error('OUTREACH_RESEARCH_DB',action,code,(e.message||'').slice(0,200));
+ return Error(`Apollo research ledger unavailable (step ${action}, ${code==='57014'?'database time limit':code})`);
+}
+export function apolloCall(db:SupabaseClient){return async(action:string,data:Record<string,unknown>={})=>{const r=await db.rpc('organizer_apollo_worker',{p_key:workerKey(),p_action:action,p_data:data});if(r.error)throw researchError(action,r.error);return r.data;};}
 export async function runApolloResearch(db:SupabaseClient){
  const call=apolloCall(db),state=await call('begin');if(state.skip){console.info('OUTREACH_RESEARCH_SKIP');return {skipped:true};}
  let batchId:string|undefined;

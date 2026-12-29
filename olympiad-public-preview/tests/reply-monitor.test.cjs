@@ -67,3 +67,12 @@ test('abuse notices from outside pause sending; a Saguaros reply to our own aler
  const x=await monitor([],{notices:[n(71,'Bess@saguaros.com'),n(72,'abuse@provider.example')]});
  assert.equal(x.safety.length,1);assert.equal(x.safety[0].message_id,'48');
 });
+test('every reply that needs an answer is alerted, and a no or an automatic answer is not',async()=>{
+ const x=await monitor([mail(10,'p10@co10.com','How about Monday?'),mail(11,'p11@co11.com','Not interested'),mail(12,'p12@co12.com','I am out of the office until Tuesday')]);
+ assert.equal(x.mails.length,1);assert.equal(x.res.d.reply_alerts,1);assert.equal(x.res.d.interest_alerts,0);
+ assert.equal(x.mails[0].subject,'Olympiad outreach: 1 new reply');assert.match(x.mails[0].text,/NEEDS YOUR ANSWER[\s\S]*Co 10\nHow about Monday\?/);assert.doesNotMatch(x.mails[0].text,/Co 11|Co 12|INTERESTED/);
+ const both=await monitor([mail(20,'p20@co20.com','Please send an overview'),mail(21,'p21@co21.com','How about Monday?')]);
+ assert.equal(both.mails.length,1);assert.equal(both.mails[0].subject,'Olympiad outreach: 2 new replies');assert.ok(both.mails[0].text.indexOf('Co 20')<both.mails[0].text.indexOf('Co 21'));assert.equal(both.mails[0].cc,cc);
+ const one=await monitor([mail(30,'p30@co30.com','Please send an overview')]);assert.equal(one.mails[0].subject,'Olympiad outreach: 1 new interested reply');
+ assert.equal((await monitor([mail(40,'p40@co40.com','Not interested')])).mails.length,0);
+});

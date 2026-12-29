@@ -392,10 +392,10 @@ T018 validation: five notification tests, rollback SQL checks for two-receipt ga
 - Ships off and does nothing until the migration runs and `olympiad_private.club_reply_settings.mode` is `draft` or `auto`. In `auto` only a short clear yes or "I'll get back to you" sends; all else is an unsent draft. One reply per member, 15 minute wait, 8 AM to 8 PM Arizona every day including holidays (Sean, 2026-12-23), and never after Sean has replied. Member emails and files are loaded into the database, never committed.
 
 ## T-030 · Follow-up email names the event date
-- Owner Claude · review · claude/followup-date-wording
+- Owner Claude · done (PR 65, live 2026-12-28) · claude/followup-date-wording
 - Goal: the automated follow-up said the event "isn't until next year", wrong from January 1, 2027. It now gives the date and venue, true any day before the event.
 - Files: cloud-outreach/copy.ts and 20261229010000_followup_event_date.sql (both trees), tests/followup-wording.test.cjs (deployed app only).
-- Order: merge, wait for the deploy, delete old follow-up drafts in Gmail, then run the migration on the live Olympiad project. Both before Monday, January 4, 2027, the next sending day after New Year's. Sean approves each step; nothing has been run.
+- Order: merge, wait for the deploy, delete old follow-up drafts in Gmail, then run the migration on the live Olympiad project. Both before Monday, January 4, 2027, the next sending day after New Year's. All of it was done on 2026-12-28 with Sean's approval.
 
 ## T-033 · Squarespace orders on the live leaderboard
 - Owner Claude · in progress (go-live) · claude/squarespace-leaderboard
@@ -404,3 +404,10 @@ T018 validation: five notification tests, rollback SQL checks for two-receipt ga
 - 2026-12-28: PR 67 merged and the migration applied to the live Olympiad database; test passed. Still switched off. Left: key, hub Vercel settings, hub production deploy, switch on, test order. Go-live steps: docs/squarespace-leaderboard.md.
 - The hub's production does not deploy from main; its live version was from 2026-08-31 when checked.
 - 2026-12-28 follow-up (claude/leaderboard-no-setup, asked for by Sean): no key or hub settings to enter. The hub derives its key and posts to /olympiad/api/squarespace-orders (new, both trees); only its fingerprint goes in the database.
+
+## T-035 · Company research works again, and every reply is alerted
+- Owner Claude · review · claude/outreach-research-fix
+- Goal: from Sean's outreach review (2026-12-28). Research has failed since about December 23, very likely on the 3 second database limit; and only replies read as "interested" were alerted, so "How about Monday?" was missed.
+- Files: cloud-outreach/{apollo,model}.ts, api/outreach-cloud/run/route.ts, 20261229030000_research_company_check.sql (all both trees), tests/{reply-monitor.test.cjs,research-company-check.sql}.
+- Order: merge, then run the migration on the live Olympiad project. It patches the live function in place and refuses if the text differs. Once it runs, research spends Apollo credits and new introductions go out again under the existing caps. Sean approves both steps.
+- The live reply recorder also tracks save-the-date replies and that part is NOT in the repo. Never replace `olympiad_outreach_worker.outreach_cloud_worker` with a repo copy; patch it in place.
