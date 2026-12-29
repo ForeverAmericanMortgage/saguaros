@@ -1,9 +1,8 @@
 import "server-only";
 
-import { createClient } from "@supabase/supabase-js";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { ingestSquarespaceOrders } from "./squarespace-order-ingest";
-import { leaderboardOrder, type HubOrderRow, type LeaderboardConfig, type LeaderboardOrder } from "./olympiad-leaderboard-model";
+import { leaderboardFingerprint, leaderboardOrder, type HubOrderRow, type LeaderboardConfig, type LeaderboardOrder } from "./olympiad-leaderboard-model";
 
 const PAGE = 500;
 const BATCH = 200;
@@ -43,16 +42,21 @@ export async function syncOlympiadLeaderboard(config: LeaderboardConfig, maxPage
   });
 
   const orders = await readOlympiadOrders(config.startAt);
-  const olympiad = createClient(config.url, config.publishableKey, {
-    auth: { autoRefreshToken: false, persistSession: false },
-  });
   const totals = { sent: orders.length, counted: 0, held: 0, off: 0, stale: 0 };
   for (let index = 0; index < orders.length || index === 0; index += BATCH) {
-    const { data, error } = await olympiad.rpc("receive_squarespace_orders", {
-      p_key: config.secret,
-      p_orders: orders.slice(index, index + BATCH),
+    const response = await fetch(config.receiver, {
+      method: "POST",
+      headers: { authorization: `Bearer ${config.secret}`, "content-type": "application/json" },
+      body: JSON.stringify({ orders: orders.slice(index, index + BATCH) }),
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(20_000),
     });
-    if (error) throw new Error(`The Olympiad database refused the orders (${error.code}).`);
+    if (response.status === 401) {
+      throw new Error(`The Olympiad database does not know this hub yet. Its fingerprint is ${leaderboardFingerprint(config.secret)}`);
+    }
+    if (!response.ok) throw new Error(`The Olympiad site refused the orders (${response.status}).`);
+    const data = await response.json();
     if (!data?.enabled) return { ...totals, sent: 0, receiving: false };
     totals.counted += data.counted;
     totals.held += data.held;

@@ -1,3 +1,4 @@
+import { createHash, createHmac } from "node:crypto";
 import type { SquarespaceFormItem, SquarespaceOrder } from "./squarespace";
 import { cleanAttributionValue, isInvoicedOrder, moneyValue, normalizeLabel, textValue } from "./squarespace-order-fields";
 
@@ -80,26 +81,30 @@ export function leaderboardOrder(row: HubOrderRow): LeaderboardOrder | null {
   };
 }
 
+/** First day of 2027 sales, Arizona time. Older orders belong to last season and are never sent. */
+const SALES_START = "2026-12-28T00:00:00-07:00";
+const RECEIVER = "https://scottsdaleolympiad.com/olympiad/api/squarespace-orders";
+
 export interface LeaderboardConfig {
-  url: string;
-  publishableKey: string;
+  receiver: string;
   secret: string;
   startAt: string;
 }
 
-/** null while switched off. Throws when switched on with something missing, so a half-finished setup is visible. */
+/**
+ * null when switched off with OLYMPIAD_LEADERBOARD_SYNC_ENABLED=false.
+ * The key is worked out from a secret the hub already holds, so nobody has to make, copy or store one.
+ * It is one-way: the key cannot be turned back into that secret.
+ */
 export function leaderboardConfig(env: Record<string, string | undefined>): LeaderboardConfig | null {
-  if (env.OLYMPIAD_LEADERBOARD_SYNC_ENABLED !== "true") return null;
-  const url = env.OLYMPIAD_LEADERBOARD_SUPABASE_URL ?? "";
-  const publishableKey = env.OLYMPIAD_LEADERBOARD_PUBLISHABLE_KEY ?? "";
-  const secret = env.OLYMPIAD_LEADERBOARD_SYNC_SECRET ?? "";
-  const start = Date.parse(env.OLYMPIAD_LEADERBOARD_START_AT ?? "");
-  if (!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(url) || url === env.NEXT_PUBLIC_SUPABASE_URL) {
-    throw new Error("OLYMPIAD_LEADERBOARD_SUPABASE_URL must be the separate Olympiad database.");
-  }
-  if (!publishableKey) throw new Error("Add OLYMPIAD_LEADERBOARD_PUBLISHABLE_KEY.");
-  if (secret.length < 32) throw new Error("OLYMPIAD_LEADERBOARD_SYNC_SECRET must be at least 32 characters.");
-  // Without a start date, last season's orders would land on this season's board.
-  if (!Number.isFinite(start)) throw new Error("OLYMPIAD_LEADERBOARD_START_AT must be a date, like 2027-01-15.");
-  return { url, publishableKey, secret, startAt: new Date(start).toISOString() };
+  if (env.OLYMPIAD_LEADERBOARD_SYNC_ENABLED === "false") return null;
+  const hubSecret = env.SUPABASE_SERVICE_ROLE_KEY ?? "";
+  if (hubSecret.length < 32) throw new Error("The hub's SUPABASE_SERVICE_ROLE_KEY is missing.");
+  const secret = createHmac("sha256", hubSecret).update("olympiad-leaderboard-v1").digest("hex");
+  return { receiver: RECEIVER, secret, startAt: new Date(SALES_START).toISOString() };
+}
+
+/** What the Olympiad database stores to recognise the hub. Safe to show: it does not reveal the key. */
+export function leaderboardFingerprint(secret: string) {
+  return createHash("sha256").update(secret).digest("hex");
 }
