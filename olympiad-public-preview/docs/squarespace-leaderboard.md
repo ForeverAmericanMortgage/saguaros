@@ -26,21 +26,21 @@ Checked December 28, 2026: the store page is still titled "2026 Olympiad Sponsor
 
 1. Rename the page for 2027. Best: make new 2027 items and hide the 2026 ones, so the seasons stay apart.
 2. Set the 2027 price and quantity for each item.
-3. On **every** 2027 item, add a required dropdown named exactly **Olympiad Team**. List each registered team spelled as it is in the chairman portal, plus "No team referral". Put it on the item, not only on the checkout page: a blank team at checkout looks the same as a purchase for another event and is skipped.
-4. Keep the **Saguaros Club Member** dropdown on every item and update the names.
+3. Keep the existing checkout question named exactly **Olympiad Team** and make it required. List each registered team spelled as it is in the chairman portal. It is one list for the whole store. An order with no team there is skipped, because it looks the same as a purchase for another event. To have those wait for review instead, also add an **Olympiad Team** dropdown to the 2027 items.
+4. Keep the **Saguaros Club Member** checkout question and update the names.
 5. Keep using the discount code **INVOICE** for invoiced sales.
 6. When a new team registers, add it to the dropdown.
 
 ## Go live (in this order, each with Sean's OK)
 
 1. Finish the Squarespace list above.
-2. Merge the pull request. The Olympiad site deploys by itself and nothing visible changes.
-3. Apply `20261229020000_squarespace_leaderboard.sql` to the live Olympiad database (`nwonwhyyvqgqxigrskqc`, never the hub). Then run `tests/squarespace-orders.sql`, which undoes itself.
+2. **Done December 28, 2026.** Merge the pull request. The Olympiad site deploys by itself and nothing visible changes.
+3. **Done December 28, 2026, test passed.** Apply `20261229020000_squarespace_leaderboard.sql` to the live Olympiad database (`nwonwhyyvqgqxigrskqc`, never the hub). Then run `tests/squarespace-orders.sql`, which undoes itself.
 4. Nothing to make or enter by hand. The hub works out its own key from a secret it already holds, and sends orders through `scottsdaleolympiad.com/olympiad/api/squarespace-orders`. The first day of 2027 sales (December 28, 2026) is set in `olympiad-leaderboard-model.ts`.
 5. After the hub is live (step 6), its log says "Its fingerprint is ..." every 10 minutes until the database knows it. The fingerprint is not a secret. Store it:
    `update olympiad_private.squarespace_sync set key_hash='THE FINGERPRINT';`
    Do this again if the hub's Supabase service key is ever changed.
-6. Deploy the hub to production. **Merging does not do this.** On December 28, 2026 the hub's live version was from August 31, so this release also carries every hub change since then. Review it as its own step.
+6. Deploy the hub to production. **Merging does not do this.** On December 28, 2026 the hub's live version was from August 31, so this release also carries the hub changes since then: six of the hub's own files, plus its copy of the Olympiad pages.
 7. Turn the database on: `update olympiad_private.squarespace_sync set enabled=true;`
 8. Place one small real order for a test team, wait 10 minutes, check the Fundraising tab, then refund it and check that it comes off.
 9. Press **Go live** in the Fundraising tab when the public board should show.

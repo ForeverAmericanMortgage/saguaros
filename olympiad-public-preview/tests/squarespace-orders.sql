@@ -27,7 +27,7 @@ begin
  if chair is null then chair:=gen_random_uuid(); insert into auth.users(id,email,email_confirmed_at) values(chair,'scaldwell@saguaros.com',now()); end if;
  insert into auth.users(id,email,email_confirmed_at) values(cap,'captain@orders.test',now());
  insert into auth.sessions(id,user_id) values(sess,chair);
- insert into auth.mfa_amr_claims(session_id,authentication_method) values(sess,'oauth');
+ insert into auth.mfa_amr_claims(id,session_id,authentication_method,created_at,updated_at) values(gen_random_uuid(),sess,'oauth',now(),now());
  if not exists(select 1 from auth.identities where user_id=chair and provider='google') then insert into auth.identities(user_id,provider,identity_data) values(chair,'google','{"email":"scaldwell@saguaros.com"}'); end if;
  insert into public.organizer_memberships(user_id) values(chair) on conflict do nothing;
  select id into ev from public.event_editions where year=2027; select id into ind from public.industries limit 1;
