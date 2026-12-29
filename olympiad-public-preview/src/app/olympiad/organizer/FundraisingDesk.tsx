@@ -2,9 +2,11 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import styles from './interest.module.css';
 import desk from './fundraising.module.css';
+import SquarespaceOrders from './SquarespaceOrders';
+import type { SquarespaceFeed } from '../fundraising-model';
 
 type Entry = { id: string; team_id: string; amount_cents: number; note: string; status: 'posted' | 'pending' | 'void'; created_at: string };
-type Desk = { active: boolean; total_cents: number; entries: Entry[] };
+type Desk = { active: boolean; total_cents: number; entries: Entry[]; squarespace: SquarespaceFeed | null };
 type Team = { id: string; name: string; approval_status: string; is_public: boolean };
 const money = (cents: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(cents / 100);
 
@@ -57,6 +59,7 @@ export default function FundraisingDesk({ active, teams, onLiveChange }: { activ
     {notice && <p role="status" className={desk.notice}>{notice}</p>}
     {!data ? !error && <p role="status">Loading…</p> : <>
       <div className={desk.live}><p><strong>{data.active ? 'Leaderboard is live' : 'Leaderboard is not live yet'}</strong><span>{data.active ? 'Visitors see team totals within a minute of you adding them.' : 'Visitors see last year’s top five until you turn it on.'}</span></p><button type="button" disabled={busy} onClick={toggle}>{data.active ? 'Turn off' : 'Go live'}</button></div>
+      {data.squarespace && (data.squarespace.enabled || data.squarespace.orders.length > 0) && <SquarespaceOrders feed={data.squarespace} teams={choices} busy={busy} money={money} nameOf={nameOf} onReview={run}/>}
       <form className={desk.form} onSubmit={add}>
         <label>Team<select name="team_id" required defaultValue=""><option value="" disabled>Choose a team</option>{choices.map(team => <option key={team.id} value={team.id}>{team.name}{team.approval_status === 'approved' && team.is_public ? '' : ' (not on the public board)'}</option>)}</select></label>
         <label>Amount<input name="amount" required inputMode="decimal" placeholder="1,000" maxLength={14}/></label>

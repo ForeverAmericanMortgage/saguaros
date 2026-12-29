@@ -401,6 +401,12 @@ T018 validation: five notification tests, rollback SQL checks for two-receipt ga
 - Owner Claude · review · claude/referral-leaderboard
 - Goal: show which Saguaros are bringing in teams, toward 150 (started by Sean, 2026-12-28).
 - Files: organizer/{OrganizerDashboard,ReferralLeaderboard}.tsx, organizer/referrals.module.css, referral-model.ts, api/referrals (both trees); tests/referral-leaderboard.test.cjs, docs/screenshots (deployed app only).
-- New Referrals tab in the chairman portal only. Ranks members by registered teams, leaving out declined ones. Teams with no saved referral that match a past team tied to a member are suggestions until the chairman confirms. Confirming fills an empty referral only and never replaces one.
+- New Referrals tab in the chairman portal only. Shows members with a team in and members with none yet, leaving out declined teams (Sean, 2026-12-28: keep it simple). Teams with no saved referral that match a past team tied to a member are suggestions until the chairman confirms. Confirming fills an empty referral only and never replaces one.
 - No database change and no email. Browser check used made-up data; a signed-in check on the live portal is still needed.
-- Follow-up: five names on the member list end in "(P)", so a link made from the plain name does not preselect that member.
+
+## T-033 · Squarespace orders on the live leaderboard
+- Owner Claude · review · claude/squarespace-leaderboard
+- Goal: the hub sends Olympiad orders to the fundraising leaderboard every 10 minutes; unclear ones wait in the Fundraising tab (started by Sean, 2026-12-28).
+- Files, hub: app/src/lib/integrations/{olympiad-leaderboard-model,olympiad-leaderboard-sync,squarespace-order-fields,squarespace-order-ingest,squarespace}.ts, api/cron/olympiad-leaderboard, vercel.json, app/tests. Both trees: olympiad/{fundraising-model.ts,api/pilot,organizer/{FundraisingDesk,SquarespaceOrders}.tsx,organizer/fundraising.module.css}, migration 20261229020000_squarespace_leaderboard.sql. Olympiad only: tests/squarespace-orders.sql, docs/squarespace-leaderboard.md.
+- Ships off in the hub and in the database. Nothing has been applied, switched on or sent. Go-live steps: docs/squarespace-leaderboard.md.
+- The hub's production does not deploy from main; its live version was from 2026-08-31 when checked.

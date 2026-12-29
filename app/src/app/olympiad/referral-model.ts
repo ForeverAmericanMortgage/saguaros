@@ -27,6 +27,12 @@ export function rankReferrals(teams: ReferralTeam[]) {
   return { rows, registered: active.length, approved: active.filter(team => team.approval_status === 'approved').length, credited, uncredited: active.length - credited };
 }
 
+/** Members with no 2027 team of their own yet, by name. Memorial entries on the club's list are not people to ask. */
+export function membersWithoutTeam(members: { id: string; name: string }[], teams: ReferralTeam[]): string[] {
+  const credited = new Set(teams.filter(team => team.approval_status !== 'declined').map(team => team.referring_club_member_id));
+  return members.filter(member => !credited.has(member.id) && !/^in memory of\b/i.test(member.name)).map(member => displayMember(member.name)).sort((a, b) => a.localeCompare(b));
+}
+
 export function businessKey(name: string): string {
   const key = name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/^\s*the\s+/, '')
     .replace(/\b(llc|incorporated|inc|corporation|corp|ltd)\b/g, '').replace(/[^a-z0-9]/g, '');

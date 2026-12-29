@@ -71,6 +71,8 @@ export interface SquarespaceOrder {
   grandTotal?: SquarespaceOrderMoney | null;
   subtotal?: SquarespaceOrderMoney | null;
   discountTotal?: SquarespaceOrderMoney | null;
+  refundedTotal?: SquarespaceOrderMoney | null;
+  testmode?: boolean | null;
   discountLines?: SquarespaceDiscountLine[] | null;
   formSubmission?: SquarespaceFormItem[] | null;
   lineItems?: SquarespaceLineItem[] | null;

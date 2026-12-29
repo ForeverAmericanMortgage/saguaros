@@ -25,3 +25,19 @@ export function ledgerEntry(eventId: string, team: { id: string; team_name: stri
     attribution_status: 'matched', status: 'posted', amount_cents: dollarsToCents(amount),
   };
 }
+
+export type SquarespaceOrder = { order_id: string; order_number: string; team_id: string | null; team: string; member: string; paid_cents: number; refunded_cents: number; status: 'posted' | 'pending' | 'void'; hold_reason: string; created_at: string };
+export type SquarespaceFeed = { enabled: boolean; last_received_at: string | null; orders: SquarespaceOrder[] };
+
+const holds: Record<string, string> = {
+  no_team: 'No team was chosen on this order.',
+  no_match: 'No registered team has this name.',
+  ambiguous: 'More than one team fits this name.',
+  mixed: 'This order covers more than one team or includes other items. Count it for one team, or leave it off and add each team’s share below.',
+  invoice: 'Invoiced. Count it once the payment arrives.',
+  unpaid: 'Not fully paid yet. It counts on its own once Squarespace shows it paid.',
+  possible_duplicate: 'You may have already added this order by hand. Count it only if it is new money.',
+  chairman: 'You moved this back to review.',
+};
+/** Why an order is waiting, in plain words. */
+export const holdText = (reason: string) => holds[reason] ?? 'This order needs a look before it counts.';

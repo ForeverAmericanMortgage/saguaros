@@ -112,3 +112,9 @@ test('bad ids, unknown members and declined teams are refused', async () => {
   assert.equal((await post(route({ declined: [id(1)] }).api, pick)).status, 404);
   assert.equal(writes.length, 0);
 });
+test('members with no team are listed plainly, without memorial entries', () => {
+  const { membersWithoutTeam } = model;
+  const club = [{ id: 'm', name: 'In Memory of A Friend' }, { id: 'b', name: 'Blake Rivers (P)' }, { id: 'a', name: 'Alex Stone' }, { id: 'c', name: 'Casey Fox' }];
+  const team = (member, status) => ({ id: member, name: 'T', company: 'T', approval_status: status, referring_club_member_id: member });
+  assert.deepEqual(membersWithoutTeam(club, [team('a', 'pending'), team('c', 'declined')]), ['Blake Rivers', 'Casey Fox']);
+});
