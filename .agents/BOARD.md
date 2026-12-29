@@ -406,8 +406,14 @@ T018 validation: five notification tests, rollback SQL checks for two-receipt ga
 - 2026-12-28 follow-up (claude/leaderboard-no-setup, asked for by Sean): no key or hub settings to enter. The hub derives its key and posts to /olympiad/api/squarespace-orders (new, both trees); only its fingerprint goes in the database.
 - 2026-12-28 (claude/leaderboard-receive-fix, PR 72): switched on. First run failed on an UPDATE without WHERE; fixed by migration 20261229051700, applied live. First clean delivery 6:45 PM Arizona, 0 orders. Left: Squarespace 2027 items and team list, one real test order and refund, Sean's Go live button.
 
+## T-036 · Wider company search for outreach
+- Owner Claude · review · claude/outreach-wider-search
+- Goal: the first Apollo search ran out of new companies on 2026-12-29. Add CEOs, managing partners, principals and managing directors across the Valley, plus owners/founders/HR leaders in nine more cities.
+- Files: cloud-outreach/{apollo,apollo-model}.ts (both trees), 20261229170000_wider_research_search.sql, tests/apollo-cloud.test.cjs.
+- Order: merge, wait for the deploy, then run the migration on the live Olympiad project. It protects 32 companies from cold email and resets the search page to 1. Sending caps are unchanged. Sean approves first.
+
 ## T-035 · Company research works again, and every reply is alerted
-- Owner Claude · review · claude/outreach-research-fix
+- Owner Claude · done · claude/outreach-research-fix (PR 71, live and proven Dec 29)
 - Goal: from Sean's outreach review (2026-12-28). Research has failed since about December 23, very likely on the 3 second database limit; and only replies read as "interested" were alerted, so "How about Monday?" was missed.
 - Files: cloud-outreach/{apollo,model}.ts, api/outreach-cloud/run/route.ts, 20261229030000_research_company_check.sql (all both trees), tests/{reply-monitor.test.cjs,research-company-check.sql}.
 - Order: merge, then run the migration on the live Olympiad project. It patches the live function in place and refuses if the text differs. Once it runs, research spends Apollo credits and new introductions go out again under the existing caps. Sean approves both steps.
