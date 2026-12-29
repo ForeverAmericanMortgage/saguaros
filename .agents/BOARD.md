@@ -396,3 +396,9 @@ T018 validation: five notification tests, rollback SQL checks for two-receipt ga
 - Goal: the automated follow-up said the event "isn't until next year", wrong from January 1, 2027. It now gives the date and venue, true any day before the event.
 - Files: cloud-outreach/copy.ts and 20261229010000_followup_event_date.sql (both trees), tests/followup-wording.test.cjs (deployed app only).
 - Order: merge, wait for the deploy, delete old follow-up drafts in Gmail, then run the migration on the live Olympiad project. Both before Monday, January 4, 2027, the next sending day after New Year's. Sean approves each step; nothing has been run.
+
+## T-034 · One-tap sharing for club members
+- Owner Claude · review · claude/member-share
+- Goal: Sean asked to make it as easy as possible for a member to text or email their network, and to sign up a team (2026-12-28).
+- Files: home/{MemberLink.tsx,home.module.css}, member-referral.ts (both trees), tests/member-share.test.cjs (deployed app only).
+- The buttons open the member's own texting or email app with the message written; the site sends nothing. Links from the plain name now also match members listed with "(P)".
