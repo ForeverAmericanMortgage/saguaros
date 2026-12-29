@@ -36,6 +36,7 @@ Checked December 28, 2026: the store page is still titled "2026 Olympiad Sponsor
 1. Finish the Squarespace list above.
 2. **Done December 28, 2026.** Merge the pull request. The Olympiad site deploys by itself and nothing visible changes.
 3. **Done December 28, 2026, test passed.** Apply `20261229020000_squarespace_leaderboard.sql` to the live Olympiad database (`nwonwhyyvqgqxigrskqc`, never the hub). Then run `tests/squarespace-orders.sql`, which undoes itself.
+   Then apply `20261229030000_squarespace_receive_fix.sql`, which lets deliveries from the hub finish.
 4. Nothing to make or enter by hand. The hub works out its own key from a secret it already holds, and sends orders through `scottsdaleolympiad.com/olympiad/api/squarespace-orders`. The first day of 2027 sales (December 28, 2026) is set in `olympiad-leaderboard-model.ts`.
 5. After the hub is live (step 6), its log says "Its fingerprint is ..." every 10 minutes until the database knows it. The fingerprint is not a secret. Store it:
    `update olympiad_private.squarespace_sync set key_hash='THE FINGERPRINT';`
