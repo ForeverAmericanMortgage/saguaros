@@ -73,12 +73,15 @@ export async function GET(request: Request) {
     if (action === 'fundraising') {
       const access = await chairmanAccess(client);
       if (!access.ok) return reply({ error: 'Invited chairman Google access is required.' }, access.status);
-      const [{ data: entries, error: entriesError }, { data: totals, error: totalsError }] = await Promise.all([
+      const [{ data: entries, error: entriesError }, { data: totals, error: totalsError }, { data: squarespace, error: squarespaceError }] = await Promise.all([
         client.from('fundraising_ledger').select('id,team_id,amount_cents,olympiad_team_raw,status,created_at').eq('event_id',event.id).eq('source_namespace','chairman').order('created_at',{ascending:false}).limit(100),
         client.from('team_fundraising_totals').select('team_id,total_cents').eq('event_id',event.id),
+        client.rpc('chairman_squarespace_orders'),
       ]);
       if (entriesError || totalsError) throw entriesError || totalsError;
-      return reply({ active: event.fundraising_active,
+      // PGRST202: the Squarespace migration has not been applied yet. The rest of the tab works without it.
+      if (squarespaceError && squarespaceError.code !== 'PGRST202') throw squarespaceError;
+      return reply({ active: event.fundraising_active, squarespace: squarespace ?? null,
         total_cents: (totals ?? []).reduce((sum,t) => sum + Number(t.total_cents),0),
         entries: (entries ?? []).map(e => ({id:e.id,team_id:e.team_id,amount_cents:Number(e.amount_cents),note:e.olympiad_team_raw,status:e.status,created_at:e.created_at})) });
     }
@@ -194,7 +197,7 @@ export async function POST(request: Request) {
     }
     const { data: { user }, error: userError } = await client.auth.getUser();
     if (userError || !user || !user.email_confirmed_at) return reply({ error: 'Please sign in with your verified email first.' }, 401);
-    if (['review-team', 'save-followup', 'set-goal', 'record-fundraising', 'remove-fundraising', 'set-fundraising-live'].includes(String(data.action))) {
+    if (['review-team', 'save-followup', 'set-goal', 'record-fundraising', 'remove-fundraising', 'set-fundraising-live', 'review-squarespace-order'].includes(String(data.action))) {
       const access = await chairmanAccess(client);
       if (!access.ok) return reply({ error: 'Invited chairman Google access is required.' }, access.status);
     }
@@ -248,6 +251,13 @@ export async function POST(request: Request) {
       const { data: removed, error } = await client.from('fundraising_ledger').update({status:'void',source_entry_key:`void:${id}`}).eq('id',id).eq('event_id',event.id).eq('source_namespace','chairman').eq('status','posted').select('id').maybeSingle();
       if (error) throw error;
       if (!removed) return reply({ error: 'That entry was already removed. Refresh to see the latest.' },409);
+      return reply({ok:true});
+    }
+    if (data.action === 'review-squarespace-order') {
+      if (typeof data.decision !== 'string' || !['count','hold','leave_off'].includes(data.decision)) throw new validate.PilotInputError('Choose what to do with this order.');
+      const { error } = await client.rpc('review_squarespace_order', { p_order_id: validate.text(data.order_id,'Order',200,true), p_decision: data.decision,
+        p_team_id: data.decision === 'count' ? validate.uuid(data.team_id) : null, p_remember: data.remember === true });
+      if (error) return reply({ error: 'This order could not be updated. It may have changed or been refunded. Refresh and try again.' },409);
       return reply({ok:true});
     }
     if (data.action === 'set-fundraising-live') {
