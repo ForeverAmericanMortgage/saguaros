@@ -397,6 +397,13 @@ T018 validation: five notification tests, rollback SQL checks for two-receipt ga
 - Files: cloud-outreach/copy.ts and 20261229010000_followup_event_date.sql (both trees), tests/followup-wording.test.cjs (deployed app only).
 - Order: merge, wait for the deploy, delete old follow-up drafts in Gmail, then run the migration on the live Olympiad project. Both before Monday, January 4, 2027, the next sending day after New Year's. All of it was done on 2026-12-28 with Sean's approval.
 
+## T-032 · Club member referral leaderboard
+- Owner Claude · review · claude/referral-leaderboard
+- Goal: show which Saguaros are bringing in teams, toward 150 (started by Sean, 2026-12-28).
+- Files: organizer/{OrganizerDashboard,ReferralLeaderboard}.tsx, organizer/referrals.module.css, referral-model.ts, api/referrals (both trees); tests/referral-leaderboard.test.cjs, docs/screenshots (deployed app only).
+- New Referrals tab in the chairman portal only. Shows members with a team in and members with none yet, leaving out declined teams (Sean, 2026-12-28: keep it simple). Teams with no saved referral that match a past team tied to a member are suggestions until the chairman confirms. Confirming fills an empty referral only and never replaces one.
+- No database change and no email. Browser check used made-up data; a signed-in check on the live portal is still needed.
+
 ## T-033 · Squarespace orders on the live leaderboard
 - Owner Claude · in progress (go-live) · claude/squarespace-leaderboard
 - Goal: the hub sends Olympiad orders to the fundraising leaderboard every 10 minutes; unclear ones wait in the Fundraising tab (started by Sean, 2026-12-28).

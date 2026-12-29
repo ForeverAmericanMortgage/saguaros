@@ -1,0 +1,8 @@
+.board ul li{grid-template-columns:minmax(0,1fr) auto}
+.board li div span{color:#52665f;font-size:13px;line-height:1.5}.board li div strong{font-size:16px}
+.names{columns:3;column-gap:28px;margin:16px 0 0}.names span{display:block;padding:4px 0;break-inside:avoid}
+.board .total{text-align:right;white-space:nowrap}
+.board .goal p{margin:0}.goal p strong{font-size:30px}.goal progress{display:block;width:100%;height:12px;margin:10px 0;accent-color:#175e4d}
+.board .note{font-size:13px;color:#52665f;margin:16px 0 0}
+.board .error{color:#a32923}.board .notice{color:#175e4d;font-weight:700}
+@media(max-width:700px){.board ul li{grid-template-columns:1fr}.board .total{text-align:left}.names{columns:2}}
