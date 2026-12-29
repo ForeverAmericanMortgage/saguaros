@@ -12,6 +12,13 @@ import {
   type SquarespaceTransactionDocument,
 } from "./squarespace";
 import {
+  cleanAttributionValue,
+  isInvoicedOrder,
+  moneyValue,
+  normalizeLabel,
+  textValue,
+} from "./squarespace-order-fields";
+import {
   DEFAULT_SQUARESPACE_SOURCE_KEY,
   getSquarespaceSourceConfig,
   type SquarespaceSourceConfig,
@@ -73,39 +80,6 @@ interface ExistingOrderEnrichment {
   olympiadTeamRaw: string | null;
 }
 
-function normalizeLabel(label: string) {
-  return label
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "");
-}
-
-function textValue(value: unknown) {
-  if (value == null) return "";
-  if (typeof value === "string") return value.trim();
-  if (typeof value === "number" || typeof value === "boolean") return String(value).trim();
-  return JSON.stringify(value);
-}
-
-function cleanAttributionValue(value: string | null) {
-  if (!value) return null;
-  const trimmed = value.trim();
-  if (!trimmed) return null;
-
-  const normalized = trimmed.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-  if (
-    normalized === "no member referral" ||
-    normalized === "no saguaro referral" ||
-    normalized === "no referral" ||
-    normalized === "no team referral" ||
-    normalized === "none"
-  ) {
-    return null;
-  }
-
-  return trimmed;
-}
-
 function isReferringMemberLabel(label: string) {
   const normalized = normalizeLabel(label);
   return (
@@ -132,23 +106,8 @@ function fullName(address: SquarespaceOrder["billingAddress"] | SquarespaceOrder
   return name || null;
 }
 
-function moneyValue(money: SquarespaceOrderMoney | null | undefined) {
-  const value = money?.value;
-  if (value == null) return 0;
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : 0;
-}
-
 function moneyCurrency(money: SquarespaceOrderMoney | null | undefined) {
   return money?.currency ?? "USD";
-}
-
-function isInvoicedOrder(order: SquarespaceOrder) {
-  return (order.discountLines ?? []).some((discount) =>
-    [discount.name, discount.description, discount.promoCode].some(
-      (value) => typeof value === "string" && value.trim().toLowerCase() === "invoice"
-    )
-  );
 }
 
 function collectFormFields(order: SquarespaceOrder): ParsedOrderFields {
