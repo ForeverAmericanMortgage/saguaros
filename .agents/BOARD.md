@@ -396,3 +396,10 @@ T018 validation: five notification tests, rollback SQL checks for two-receipt ga
 - Goal: the automated follow-up said the event "isn't until next year", wrong from January 1, 2027. It now gives the date and venue, true any day before the event.
 - Files: cloud-outreach/copy.ts and 20261229010000_followup_event_date.sql (both trees), tests/followup-wording.test.cjs (deployed app only).
 - Order: merge, wait for the deploy, delete old follow-up drafts in Gmail, then run the migration on the live Olympiad project. Both before Monday, January 4, 2027, the next sending day after New Year's. Sean approves each step; nothing has been run.
+
+## T-033 · Squarespace orders on the live leaderboard
+- Owner Claude · review · claude/squarespace-leaderboard
+- Goal: the hub sends Olympiad orders to the fundraising leaderboard every 10 minutes; unclear ones wait in the Fundraising tab (started by Sean, 2026-12-28).
+- Files, hub: app/src/lib/integrations/{olympiad-leaderboard-model,olympiad-leaderboard-sync,squarespace-order-fields,squarespace-order-ingest,squarespace}.ts, api/cron/olympiad-leaderboard, vercel.json, app/tests. Both trees: olympiad/{fundraising-model.ts,api/pilot,organizer/{FundraisingDesk,SquarespaceOrders}.tsx,organizer/fundraising.module.css}, migration 20261229020000_squarespace_leaderboard.sql. Olympiad only: tests/squarespace-orders.sql, docs/squarespace-leaderboard.md.
+- Ships off in the hub and in the database. Nothing has been applied, switched on or sent. Go-live steps: docs/squarespace-leaderboard.md.
+- The hub's production does not deploy from main; its live version was from 2026-08-31 when checked.

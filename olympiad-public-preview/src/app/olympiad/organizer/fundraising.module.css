@@ -11,3 +11,10 @@
 .desk .error{padding:12px 14px;background:#fdf0ee;color:#8f1d12;border-radius:8px}.desk .notice{padding:12px 14px;background:#eaf4ec;border-radius:8px}
 @media(max-width:800px){.form{grid-template-columns:1fr 1fr}.form label:nth-of-type(3),.form button{grid-column:1/-1}}
 @media(max-width:480px){.live{flex-direction:column;align-items:stretch}.desk .entries li{grid-template-columns:minmax(0,1fr) auto}.desk .entries button{grid-column:1/-1}}
+.squarespace{margin:18px 0;padding:18px;border:1px solid #dce4df;border-radius:10px}.squarespace h3{margin:0 0 6px;font-size:18px}.squarespace p{margin:6px 0}
+.squarespace summary{cursor:pointer;padding:12px 0;font-weight:700}
+.desk .orders{margin-top:10px}.desk .orders li{grid-template-columns:minmax(0,1fr) minmax(0,auto)}.orders em{font-style:normal;font-size:14px;color:#7a4b00}
+.orders .decide{display:flex;flex-direction:row;flex-wrap:wrap;gap:10px;align-items:end;justify-content:flex-end}
+.decide label{display:grid;gap:5px;font-size:14px;font-weight:700}.decide select{box-sizing:border-box;width:100%;max-width:280px;min-height:44px;font:inherit;font-size:16px;font-weight:400;padding:8px;border:1px solid #a5b5ad;border-radius:8px;background:#fff}
+.decide .remember{display:flex;align-items:center;gap:8px;flex-basis:100%;justify-content:flex-end;font-weight:400}
+@media(max-width:800px){.desk .orders li{grid-template-columns:minmax(0,1fr)}.orders .decide{justify-content:flex-start}.decide .remember{justify-content:flex-start}.decide label,.decide select{width:100%;max-width:none}}
