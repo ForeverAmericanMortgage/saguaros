@@ -404,6 +404,7 @@ T018 validation: five notification tests, rollback SQL checks for two-receipt ga
 - 2026-12-28: PR 67 merged and the migration applied to the live Olympiad database; test passed. Still switched off. Left: key, hub Vercel settings, hub production deploy, switch on, test order. Go-live steps: docs/squarespace-leaderboard.md.
 - The hub's production does not deploy from main; its live version was from 2026-08-31 when checked.
 - 2026-12-28 follow-up (claude/leaderboard-no-setup, asked for by Sean): no key or hub settings to enter. The hub derives its key and posts to /olympiad/api/squarespace-orders (new, both trees); only its fingerprint goes in the database.
+- 2026-12-28 (claude/leaderboard-receive-fix, PR 72): switched on. First run failed on an UPDATE without WHERE; fixed by migration 20261229051700, applied live. First clean delivery 6:45 PM Arizona, 0 orders. Left: Squarespace 2027 items and team list, one real test order and refund, Sean's Go live button.
 
 ## T-035 · Company research works again, and every reply is alerted
 - Owner Claude · review · claude/outreach-research-fix
