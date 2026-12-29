@@ -9,11 +9,11 @@ const root = path.resolve(__dirname, "../src/lib/integrations");
 function load(name, stubs = {}, globals = {}) {
   const mod = { exports: {} };
   const code = ts.transpileModule(fs.readFileSync(path.join(root, name + ".ts"), "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
-  vm.runInNewContext(`(function(require,module,exports){${code}\n})`, { console, ...globals })((id) => (id === "server-only" ? {} : stubs[id] ?? load(id.replace("./", ""), stubs)), mod, mod.exports);
+  vm.runInNewContext(`(function(require,module,exports){${code}\n})`, { console, ...globals })((id) => (id === "server-only" ? {} : id.startsWith("node:") ? require(id) : stubs[id] ?? load(id.replace("./", ""), stubs)), mod, mod.exports);
   return mod.exports;
 }
 const plain = (value) => JSON.parse(JSON.stringify(value));
-const { leaderboardOrder, leaderboardConfig } = load("olympiad-leaderboard-model");
+const { leaderboardOrder, leaderboardConfig, leaderboardFingerprint } = load("olympiad-leaderboard-model");
 const usd = (value) => ({ value, currency: "USD" });
 const line = (team, label = "Olympiad Team") => ({ productName: "Beer Garden Ticket", quantity: 1, unitPricePaid: usd("100.00"), customizations: [{ label: "Saguaros Club Member", value: "Sam Jones" }, ...(team === undefined ? [] : [{ label, value: team }])] });
 const row = (order = {}, state = "PAID") => ({
@@ -58,34 +58,46 @@ test("Unpaid and invoiced orders are labelled so they wait", () => {
   assert.equal(invoice.paid_cents, 100000);
 });
 
-const env = { OLYMPIAD_LEADERBOARD_SYNC_ENABLED: "true", OLYMPIAD_LEADERBOARD_SUPABASE_URL: "https://olympiad.supabase.co", OLYMPIAD_LEADERBOARD_PUBLISHABLE_KEY: "key", OLYMPIAD_LEADERBOARD_SYNC_SECRET: "s".repeat(32), OLYMPIAD_LEADERBOARD_START_AT: "2027-01-15", NEXT_PUBLIC_SUPABASE_URL: "https://hub.supabase.co" };
-test("The sync is off unless switched on, and refuses a half-finished setup", () => {
-  assert.equal(leaderboardConfig({}), null);
-  assert.equal(leaderboardConfig({ ...env, OLYMPIAD_LEADERBOARD_SYNC_ENABLED: "1" }), null);
-  assert.equal(leaderboardConfig(env).startAt, "2027-01-15T00:00:00.000Z");
-  for (const change of [{ OLYMPIAD_LEADERBOARD_START_AT: "" }, { OLYMPIAD_LEADERBOARD_SYNC_SECRET: "short" }, { OLYMPIAD_LEADERBOARD_PUBLISHABLE_KEY: "" }, { OLYMPIAD_LEADERBOARD_SUPABASE_URL: env.NEXT_PUBLIC_SUPABASE_URL }]) assert.throws(() => leaderboardConfig({ ...env, ...change }));
+const env = { SUPABASE_SERVICE_ROLE_KEY: "k".repeat(40) };
+test("The key comes from the hub's own secret, never equals it, and only orders from the sales start are read", () => {
+  const config = leaderboardConfig(env);
+  assert.match(config.secret, /^[0-9a-f]{64}$/);
+  assert.equal(config.secret, leaderboardConfig(env).secret);
+  assert.notEqual(config.secret, leaderboardConfig({ SUPABASE_SERVICE_ROLE_KEY: "j".repeat(40) }).secret);
+  assert.notEqual(leaderboardFingerprint(config.secret), config.secret);
+  assert.equal(config.startAt, "2026-12-28T07:00:00.000Z");
+  assert.equal(leaderboardConfig({ ...env, OLYMPIAD_LEADERBOARD_SYNC_ENABLED: "false" }), null);
+  assert.throws(() => leaderboardConfig({}));
 });
 
 function sync(rows, answer) {
   const calls = [], ingests = [], ranges = [];
   const query = { select: () => query, eq: () => query, gte: () => query, order: () => query, range: async (a, b) => { ranges.push([a, b]); return { data: rows.slice(a, b + 1), error: null }; } };
   const { syncOlympiadLeaderboard } = load("olympiad-leaderboard-sync", {
-    "@supabase/supabase-js": { createClient: () => ({ rpc: async (name, args) => { calls.push({ name, args }); return answer(args); } }) },
     "@/lib/supabase-admin": { createSupabaseAdminClient: () => ({ from: () => query }) },
     "./squarespace-order-ingest": { ingestSquarespaceOrders: async (options) => { ingests.push(options); } },
-  }, { process: { env: {} } });
+  }, { process: { env: {} }, AbortSignal, fetch: async (url, init) => {
+    const { orders } = JSON.parse(init.body);
+    calls.push({ url, key: init.headers.authorization, orders });
+    const { status = 200, data } = answer(orders);
+    return { status, ok: status < 300, json: async () => data };
+  } });
   return syncOlympiadLeaderboard(leaderboardConfig(env), 2).then((result) => ({ result, calls, ingests, ranges }));
 }
 test("Every page is read and sent in batches, and refunds are fetched without new alerts", async () => {
   const rows = Array.from({ length: 501 }, (_, i) => ({ ...row(), squarespace_order_id: `o${i}` }));
-  const { result, calls, ingests } = await sync(rows, (args) => ({ data: { enabled: true, counted: args.p_orders.length, held: 0, off: 0, stale: 0 }, error: null }));
-  assert.deepEqual(calls.map((call) => call.args.p_orders.length), [200, 200, 101]);
+  const { result, calls, ingests } = await sync(rows, (orders) => ({ data: { enabled: true, counted: orders.length, held: 0, off: 0, stale: 0 } }));
+  assert.deepEqual(calls.map((call) => call.orders.length), [200, 200, 101]);
   assert.equal(result.counted, 501);
-  assert.equal(new Set(calls.flatMap((call) => call.args.p_orders.map((order) => order.order_id))).size, 501);
+  assert.equal(new Set(calls.flatMap((call) => call.orders.map((order) => order.order_id))).size, 501);
   assert.equal(JSON.stringify(calls).includes("pat@example.test"), false);
   assert.deepEqual(ingests.map((o) => [o.paymentStates, o.sendEmailAlerts]), [["PAID", true], ["REFUNDED,REFUND_PENDING,REFUND_FAILED", false]]);
 });
 test("A refusal is an error, and a switched-off receiver is reported", async () => {
-  await assert.rejects(sync([row()], () => ({ data: null, error: { code: "42501" } })), /42501/);
-  assert.equal((await sync([row()], () => ({ data: { enabled: false }, error: null }))).result.receiving, false);
+  await assert.rejects(sync([row()], () => ({ status: 401 })), (error) => {
+    const { secret } = leaderboardConfig(env);
+    return error.message.includes(leaderboardFingerprint(secret)) && !error.message.includes(secret);
+  });
+  await assert.rejects(sync([row()], () => ({ status: 502 })), /502/);
+  assert.equal((await sync([row()], () => ({ data: { enabled: false } }))).result.receiving, false);
 });
